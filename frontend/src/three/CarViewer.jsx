@@ -492,7 +492,7 @@ export default function CarViewer({
               profile?.capabilities?.interiorCustomization && (
                 <>
                   {profile.interiorCameras?.seats && <Swatches label={`Leather: ${INTERIOR_LEATHERS.find((l) => l.id === interiorLeatherId)?.label}`} options={INTERIOR_LEATHERS} value={interiorLeatherId} onChange={handleLeather} />}
-                  <Swatches label={`Trim: ${INTERIOR_TRIMS.find((t) => t.id === interiorTrimId)?.label}`} options={INTERIOR_TRIMS} value={interiorTrimId} onChange={setInteriorTrimId} />
+                  {profile.interiorTrimMaterials?.length > 0 && <Swatches label={`Trim: ${INTERIOR_TRIMS.find((t) => t.id === interiorTrimId)?.label}`} options={INTERIOR_TRIMS} value={interiorTrimId} onChange={setInteriorTrimId} />}
                 </>
               )
             )}
@@ -533,7 +533,7 @@ export default function CarViewer({
 
       {credit && height !== '100%' && (
         <p className="credit">
-          3D model: <a href={credit.source} target="_blank" rel="noreferrer">{credit.title}</a> by {credit.author}, {credit.license}. Trim and year may differ from the car for sale.
+          3D model: <a href={credit.source} target="_blank" rel="noreferrer">{credit.title}</a> by {credit.author}, {credit.license}.{credit.cabin && <> Cabin: <a href={credit.cabin.source} target="_blank" rel="noreferrer">{credit.cabin.title}</a> by {credit.cabin.author}, {credit.cabin.license}, adapted.</>} Trim and year may differ from the car for sale.
         </p>
       )}
     </div>

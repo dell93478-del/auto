@@ -165,7 +165,7 @@ const carsSeed = [
     models3D: [
       {
         id: 'm3d-mercedes',
-        exteriorGlbUrl: '',
+        exteriorGlbUrl: '/models/cars/mercedes-e-class.glb',
         interiorGlbUrl: null,
         defaultLighting: 'daylight-atrium',
         bodyStyle: 'cabriolet',

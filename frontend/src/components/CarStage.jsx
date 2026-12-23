@@ -20,7 +20,7 @@ export default function CarStage({ car, color, onSelectColor, height, open, onOp
   return (
     <div className="car-photo car-stage" style={{ height }}>
       <PictureImage key={car.id} src={car.images?.[0]?.url} alt={car.name} sizes="(max-width: 1120px) 100vw, 65vw" loading="eager" />
-      <button type="button" className="btn btn-light" onClick={onOpen}><Rotate3d size={18} /> {set?.seats.length ? 'Turn it and look inside' : 'Turn the car'}</button>
+      <button type="button" className="btn btn-light" onClick={onOpen}><Rotate3d size={18} /> {set?.seats.length ? 'Turn it and look inside' : 'Turn it in 3D'}</button>
     </div>
   );
 }

@@ -139,7 +139,7 @@ function Studio({ car, fleet, requested }) {
         {pictures === undefined ? (
           <div className="placeholder" style={{ height: '100%' }}>Loading the car</div>
         ) : rendered ? (
-          <RenderedCar car={car} set={pictures} build={{ ...build, finish: build.finish || summary.paint?.finish }} angle={ANGLES[STEPS[step]?.id || 'done']} nudge={focus} shaking={state === 'running' && !electric} onLive={() => setLive3D(true)} />
+          <RenderedCar car={car} set={pictures} build={{ ...build, finish: build.finish || summary.paint?.finish }} angle={ANGLES[STEPS[step]?.id || 'done']} nudge={focus} shaking={state === 'running' && !electric} onLive={has3D ? () => setLive3D(true) : undefined} />
         ) : has3D ? (
           <Suspense fallback={<div className="placeholder" style={{ height: '100%' }}>Loading 3D view</div>}>
             <CarViewer

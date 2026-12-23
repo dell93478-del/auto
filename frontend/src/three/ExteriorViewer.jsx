@@ -79,7 +79,12 @@ export default function ExteriorViewer({
         if (clonedMaterials.has(key)) {
           return clonedMaterials.get(key);
         }
-        const nextMat = paintSet.has(m.name) ? createPaint(m, prof.roof) : createSurface(m, modelUrl);
+        const ownRoof = prof.roof?.materials?.includes(m.name);
+        const nextMat = paintSet.has(m.name) || ownRoof ? createPaint(m, prof.roof) : createSurface(m, modelUrl);
+        if (ownRoof) {
+          nextMat.color.set('#050607');
+          Object.assign(nextMat, { metalness: 0, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 });
+        }
         nextMat.userData.factoryColor = nextMat.color?.clone();
         nextMat.userData.factoryOpacity = nextMat.opacity;
         clonedMaterials.set(key, nextMat);
@@ -331,7 +336,7 @@ export default function ExteriorViewer({
   useLayoutEffect(() => {
     if (!profile.roof) return undefined;
     const roof = ROOFS.find((r) => r.id === roofId) || ROOFS[0];
-    profile.paintMaterials.forEach((name) =>
+    (profile.roof.materials || profile.paintMaterials).forEach((name) =>
       (materialsByName.get(name) || []).forEach((mat) => {
         const u = mat.userData.roof;
         u.roofOn.value = roof.hex ? 1 : 0;

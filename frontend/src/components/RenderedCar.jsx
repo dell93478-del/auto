@@ -54,7 +54,8 @@ export default function RenderedCar({ car, set, color, build, height = '100%', s
           <p>Drag to turn. Scroll to zoom.</p>
         )}
         <p className="rendered-note">
-          {set.note}
+          {set.note && <>{set.note} </>}
+          3D model: <a href={set.credit.source} target="_blank" rel="noreferrer">{set.credit.by}</a>, {set.credit.license}.
           {onLive && <> <button type="button" onClick={onLive}>Open the live 3D version</button></>}
         </p>
       </div>

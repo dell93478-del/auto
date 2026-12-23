@@ -7,10 +7,14 @@ export function resolveModelUrl(car) {
 }
 
 // Said on the page when the 3D car isn't the exact one for sale.
-export const standIn = (car) =>
-  resolveModelUrl(car)?.endsWith('aston-db11.glb') ? 'The 3D view shows the Aston Martin DB11 coupe, a close relative.' : null;
+const STAND_INS = {
+  'porsche-911.glb': 'The cabin shown is from the sportier 911 GT3 of the same generation.',
+  'aston-db11.glb': 'The 3D view shows the Aston Martin DB11 coupe, a close relative.',
+  'mercedes-e-class.glb': 'The 3D view shows an earlier E-Class sedan (W212). The car for sale is a convertible.'
+};
+export const standIn = (car) => STAND_INS[resolveModelUrl(car)?.split('/').pop()] || null;
 
-const WITH_INTERIOR = ['bmw-m5.glb', 'audi-etron-gt.glb', 'cadillac-escalade.glb', 'aston-db11.glb'];
+const WITH_INTERIOR = ['porsche-911.glb', 'bmw-m5.glb', 'audi-etron-gt.glb', 'cadillac-escalade.glb', 'aston-db11.glb', 'mercedes-e-class.glb'];
 
 export function hasInterior(car) {
   const url = resolveModelUrl(car);

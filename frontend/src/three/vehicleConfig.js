@@ -24,6 +24,7 @@ export { resolveModelUrl } from './modelUrl';
 // lamps: which materials light up and where, in meters from the middle of the car (one side; it is mirrored).
 //   "@front" and "@rear" pick the half of a material that is shared by both ends of the car.
 // roof: the painted area that changes color: above "above", between "back" and "front".
+//   materials: set when the roof isn't painted with the body, like the Aston Martin's black one.
 export const VEHICLE_MODEL_PROFILES = {
   '/models/cars/bmw-m5.glb': {
     label: 'BMW M5 F90',
@@ -86,7 +87,13 @@ export const VEHICLE_MODEL_PROFILES = {
       title: '(FREE) Porsche 911 Carrera 4S',
       author: 'Karol Miklas / Lionsharp Studios',
       license: 'CC-BY-SA-4.0',
-      source: 'https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf'
+      source: 'https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf',
+      cabin: {
+        title: 'Porsche 911 GT3',
+        author: 'ChevroletSS',
+        license: 'CC-BY-4.0',
+        source: 'https://sketchfab.com/3d-models/porsche-911-gt3-78d5c47ab2554c2592b7e499179a0792'
+      }
     },
     lamps: {
       front: { glow: ['lights'], lens: ['glass'], at: [[0.66, 0.7, 1.9]] },
@@ -102,21 +109,26 @@ export const VEHICLE_MODEL_PROFILES = {
     headlightGlassMaterials: [],
     taillightMaterials: [],
     glassMaterials: ['window', 'glass'],
-    tintedGlassOpacity: 0.82,
+    tintedGlassOpacity: 0.5,
     rubberMaterials: ['rubber'],
     chromeMaterials: ['silver'],
-    interiorSeatMaterials: [],
-    interiorTrimMaterials: [],
+    interiorSeatMaterials: ['cabin_leather'],
+    interiorTrimMaterials: ['cabin_trim'],
     doors: null,
-    interiorCameras: null,
+    interiorCameras: {
+      driver: { pos: [0.36, 1.03, -0.26], target: [0.33, 0.9, 0.8] },
+      center: { pos: [0.0, 1.03, -0.3], target: [0.0, 0.84, 0.8] },
+      passenger: { pos: [-0.36, 1.03, -0.26], target: [-0.12, 0.88, 0.8] },
+      seats: { pos: [0.0, 1.05, 0.33], target: [0.0, 0.7, -0.6] }
+    },
     capabilities: {
       paint: true,
       finish: true,
       wheels: true,
       doors: false,
       headlights: true,
-      interior: false,
-      interiorCustomization: false
+      interior: true,
+      interiorCustomization: true
     }
   },
   '/models/cars/audi-etron-gt.glb': {
@@ -164,6 +176,46 @@ export const VEHICLE_MODEL_PROFILES = {
       interiorCustomization: true
     }
   },
+  '/models/cars/mercedes-e-class.glb': {
+    label: 'Mercedes-Benz E-Class (W212)',
+    attribution: {
+      title: 'Mercedes E Class W212',
+      author: 'Peter_D (better_peter)',
+      license: 'CC-BY-4.0',
+      source: 'https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04'
+    },
+    lamps: {
+      front: { glow: ['mat_lights_front'], lens: ['mat_lights_glass@front'], at: [[0.68, 0.72, 2.08]] },
+      rear: { lens: ['mat_lights_rear', 'mat_lights_glass2'], at: [[0.7, 0.86, -2.36]] },
+      pipes: [[0.55, 0.3, -2.5]]
+    },
+    roof: { above: 1.28, back: -1.1, front: 0.45 },
+    paintMaterials: ['mat_body'],
+    wheelRimMaterials: ['mat_wheels'],
+    brakeRotorMaterials: ['mat_brakes'],
+    caliperMaterials: [],
+    headlightEmitMaterials: ['mat_lights_front'],
+    headlightGlassMaterials: ['mat_lights_glass'],
+    taillightMaterials: ['mat_lights_rear'],
+    glassMaterials: ['mat_glass'],
+    tintedGlassOpacity: 0.36,
+    rubberMaterials: ['mat_tires'],
+    chromeMaterials: ['mat_chrome'],
+    interiorSeatMaterials: ['mat_leather'],
+    interiorTrimMaterials: [],
+    interiorScreenMaterials: [],
+    doors: {
+      left: { match: (name) => /DoorFL/i.test(name), hinge: [0.93, 0.68, 0.86], openAngle: -0.95 },
+      right: { match: (name) => /DoorFR/i.test(name), hinge: [-0.93, 0.68, 0.86], openAngle: 0.95 }
+    },
+    interiorCameras: {
+      driver: { pos: [0.37, 1.12, -0.12], target: [0.35, 0.99, 0.8] },
+      center: { pos: [0.0, 1.12, -0.18], target: [0.0, 0.94, 0.8] },
+      passenger: { pos: [-0.37, 1.12, -0.12], target: [-0.14, 0.99, 0.8] },
+      seats: { pos: [0.0, 1.1, 0.36], target: [0.0, 0.76, -0.5] }
+    },
+    capabilities: { paint: true, finish: true, wheels: true, doors: true, headlights: true, interior: true, interiorCustomization: true }
+  },
   '/models/cars/aston-db11.glb': {
     label: 'Aston Martin DB11',
     attribution: {
@@ -177,7 +229,7 @@ export const VEHICLE_MODEL_PROFILES = {
       rear: { lens: ['Taillights', 'Brake_Lights', 'Rear_Lights_Housing'], at: [[0.66, 0.74, -2.2]] },
       pipes: [[0.55, 0.28, -2.36]]
     },
-    roof: { above: 1.02, back: -1.35, front: 0.2 },
+    roof: { above: 1.0, back: -1.4, front: 0.35, materials: ['Painted_Black'] },
     paintMaterials: ['Body_Color'],
     wheelRimMaterials: ['Rim_White', 'Wheel_Spokes'],
     brakeRotorMaterials: ['Brake_Disc'],

@@ -30,6 +30,8 @@ const SURFACES = {
   headliner: { color: '#3a3b3d', metalness: 0, roughness: 0.95, envMapIntensity: 0.6, grain: [1200, 0.2] },
   wood: { metalness: 0, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.2 },
   screen: { color: '#040506', metalness: 0, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 },
+  thread: { color: '#2c2e30', metalness: 0, roughness: 0.8 },
+  needle: { color: '#e2281f', metalness: 0, roughness: 0.5 },
   // Keeps the file's own texture and only corrects how the surface responds to light.
   printed: { metalness: 0, roughness: 0.45, keepColor: true }
 };
@@ -44,7 +46,23 @@ const PARTS = {
     'Material.001': 'caliper',
     window: 'window',
     glass: 'lens',
-    lights: 'lens'
+    lights: 'lens',
+    cabin_leather: 'leather',
+    cabin_dash: 'softPlastic',
+    cabin_fabric: 'fabric',
+    cabin_plastic: 'softPlastic',
+    cabin_speaker: 'matteBlack',
+    cabin_metal: 'brushedMetal',
+    cabin_trim: 'carbon',
+    cabin_stitch: 'thread',
+    cabin_belt: 'seal',
+    cabin_carpet: 'fabric',
+    cabin_vent: 'satinBlack',
+    cabin_glass: 'lens',
+    cabin_mirror: 'mirror',
+    cabin_needle: 'needle',
+    cabin_gauges: 'printed',
+    cabin_screen: 'printed'
   },
   'bmw-m5.glb': {
     bM_Glass_WindowFront_Low1: 'window',
@@ -109,6 +127,17 @@ const PARTS = {
     intTexButtons: 'softPlastic',
     SeatLeather: 'leather',
     BrakeCaliper: 'caliper'
+  },
+  'mercedes-e-class.glb': {
+    mat_chrome: 'chrome',
+    mat_glass: 'window',
+    mat_lights_glass: 'lens',
+    mat_lights_glass2: 'redLens',
+    mat_rubber: 'seal',
+    mat_bottom: 'matteBlack',
+    mat_plastic: 'satinBlack',
+    mat_wheels: 'brushedMetal',
+    mat_leather: 'leather'
   },
   'aston-db11.glb': {
     Painted_Black: 'glossBlack',

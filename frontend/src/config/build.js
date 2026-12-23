@@ -56,7 +56,8 @@ export const SOFT_TOPS = [
 // The Aston Martin's pictures show a coupe, whose roof is gloss black from the factory.
 const coupePictures = (car) => car.slug === 'aston-martin-db12-volante';
 const COUPE_ROOFS = ROOFS.filter((r) => r.id !== 'black').map((r) => (r.id === 'standard' ? { ...r, label: 'Gloss black', swatch: '#0b0c0e' } : r));
-const isConvertible = (car) => !coupePictures(car) && /volante|cabriolet|roadster|spyder/i.test(car.slug);
+// The Mercedes-Benz pictures show a sedan with a painted steel roof.
+const isConvertible = (car) => !coupePictures(car) && car.slug !== 'mercedes-e-class-cabriolet' && /volante|cabriolet|roadster|spyder/i.test(car.slug);
 export const roofsFor = (car) => (coupePictures(car) ? COUPE_ROOFS : isConvertible(car) ? SOFT_TOPS : ROOFS);
 export const roofLabel = (car) => (isConvertible(car) ? 'Soft top' : 'Roof');
 

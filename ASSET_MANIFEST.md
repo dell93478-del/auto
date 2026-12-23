@@ -5,12 +5,15 @@
 | Vehicle ID / Slug | Model File Path | Source Title | Author | License | Capabilities |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `car-bmw-m5` (`bmw-m5-competition`) | `/models/cars/bmw-m5.glb` | 2018 BMW M5 | Outlaw Games™ | CC-BY-NC-4.0 | Paint, Finish, Wheels, Doors (L/R), Headlights, Interior Cabin, Leather/Trim |
-| `car-porsche-911` (`porsche-911-carrera`) | `/models/cars/porsche-911.glb` | (FREE) Porsche 911 Carrera 4S | Karol Miklas / Lionsharp Studios | CC-BY-SA-4.0 | Paint, Finish, Wheels, Headlights (Smoked tint glass; no interior) |
+| `car-porsche-911` (`porsche-911-carrera`) | `/models/cars/porsche-911.glb` | (FREE) Porsche 911 Carrera 4S | Karol Miklas / Lionsharp Studios | CC-BY-SA-4.0 | Paint, Finish, Wheels, Headlights, Interior, Leather, Trim. The cabin is adapted from "Porsche 911 GT3" by ChevroletSS, CC-BY-4.0, https://sketchfab.com/3d-models/porsche-911-gt3-78d5c47ab2554c2592b7e499179a0792 (downloaded from Objaverse on Hugging Face; roll cage and harness removed, gauge faces and screen drawn for this site). The combined file is CC-BY-SA-4.0. **Check where this cabin model came from before going public: its part names look like those of a racing game.** |
 | `car-audi-rs-etron` (`audi-rs-etron-gt`) | `/models/cars/audi-etron-gt.glb` | Audi e-Tron GT - made with Blender | gbarzu | CC-BY-4.0 | Paint, Finish, Wheels, Headlights, Interior Cabin, Leather/Trim |
 | `car-cadillac-escalade` (`cadillac-escalade-v-series`) | `/models/cars/cadillac-escalade.glb` | 2021 Cadillac Escalade | David_Holiday | CC-BY-4.0 | Paint, Finish, Wheels, Headlights, Interior Cabin, Leather/Trim |
 | `car-aston-db12` (`aston-martin-db12-volante`) | `/models/cars/aston-db11.glb` | 2017 Aston Martin DB11 [5.2L Twin-Turbo V12] | Hari (Hari31) | CC-BY-4.0 | Paint, Finish, Wheels, Doors (L/R), Headlights, detailed Interior, Leather/Trim. A DB11 coupe standing in for the DB12 Volante. Downloaded from Objaverse on Hugging Face |
+| `car-mercedes-cabriolet` (`mercedes-e-class-cabriolet`) | `/models/cars/mercedes-e-class.glb` | Mercedes E Class W212 | Peter_D (better_peter) | CC-BY-4.0 | Paint, Finish, Wheels, Doors (L/R), Headlights, Interior, Leather. An earlier E-Class sedan standing in for the convertible. Downloaded from Objaverse on Hugging Face |
 
-All 5 GLB models are loaded via `useGLTF` with local Draco decompression from `/draco/` (`frontend/public/draco/`) and normalized at runtime via Three.js `Box3` floor-snapping (`min.y === 0`).
+**Rendered pictures** (switched off; see `frontend/src/config/renders.js`) were made from these same models by `D:\Downloads\AUTOVERSE-render`, so the same licenses apply to them. The Mercedes-Benz pictures use "Mercedes E Class W212" by Peter_D (better_peter), CC-BY-4.0, from https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04 (downloaded from Objaverse on Hugging Face). **The BMW model is non-commercial (NC): replace it before using the site for business.**
+
+All 6 GLB models are loaded via `useGLTF` with local Draco decompression from `/draco/` (`frontend/public/draco/`) and normalized at runtime via Three.js `Box3` floor-snapping (`min.y === 0`).
 
 ---
 

@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext';
 import { resolveModelUrl } from '../three/modelUrl';
 import { conditionLabel, money } from '../config/site';
 import Loading from '../components/Loading';
+import { useRendered } from '../config/renders';
 import CarStage from '../components/CarStage';
 import PictureImage from '../components/PictureImage';
 
@@ -19,6 +20,7 @@ export default function CarDetails() {
   const [car, setCar] = useState(null);
   const [color, setColor] = useState('');
   const [in3D, setIn3D] = useState(false);
+  const pictures = useRendered(car);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function CarDetails() {
   const saved = favouriteIds.includes(car.id);
   const compared = compareIds.includes(car.id);
   const paint = car.colors?.find((c) => c.hex === color) || car.colors?.[0];
-  const has3D = Boolean(resolveModelUrl(car));
+  const has3D = Boolean(resolveModelUrl(car)) || Boolean(pictures);
   const photo = car.images?.[0]?.url;
   const rows = [
     ['Engine', specs.engine],

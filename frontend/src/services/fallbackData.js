@@ -129,7 +129,7 @@ export const FALLBACK_CARS = [
     images: [{ id: 'img-mb-1', url: '/images/cars/mercedes-e-cabriolet.jpg', angle: 'exterior', isPrimary: true }],
     models3D: [{
       id: 'm3d-mercedes',
-      exteriorGlbUrl: '',
+      exteriorGlbUrl: '/models/cars/mercedes-e-class.glb',
       interiorGlbUrl: null,
       defaultLighting: 'daylight-atrium',
       bodyStyle: 'cabriolet',

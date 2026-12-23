@@ -1,0 +1,16 @@
+{
+  "placeholder": true,
+  "name": "Autoverse",
+  "email": "concierge@autoverse.luxury",
+  "phone": "+1 (415) 555-0130",
+  "currency": "USD",
+  "locale": "en-US",
+  "deposit": 2500,
+  "showrooms": [
+    { "name": "San Francisco Flagship", "address": "", "timezone": "America/Los_Angeles" },
+    { "name": "Beverly Hills Atelier", "address": "", "timezone": "America/Los_Angeles" },
+    { "name": "New York SoHo Lounge", "address": "", "timezone": "America/New_York" },
+    { "name": "Munich Engineering Hub", "address": "", "timezone": "Europe/Berlin" },
+    { "name": "London Mayfair Studio", "address": "", "timezone": "Europe/London" }
+  ]
+}

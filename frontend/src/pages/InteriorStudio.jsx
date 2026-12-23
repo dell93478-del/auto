@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useCars } from '../hooks/useCars';
 import { FALLBACK_CARS } from '../services/fallbackData';
 import { hasInterior, standIn } from '../three/modelUrl';
-import { useRendered } from '../config/renders';
+import { useReadyCabins, useRendered } from '../config/renders';
 import RenderedCar from '../components/RenderedCar';
 import Loading from '../components/Loading';
 
@@ -13,8 +13,9 @@ const HEIGHT = 'clamp(500px, 66vh, 720px)';
 export default function InteriorStudio() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const cabins = useReadyCabins();
   const { cars, loading } = useCars();
-  const options = (cars.length ? cars : FALLBACK_CARS).filter(hasInterior);
+  const options = (cars.length ? cars : FALLBACK_CARS).filter((c) => hasInterior(c) || cabins.includes(c.slug));
   const car = options.find((c) => c.id === id || c.slug === id) || options[0];
 
   const set = useRendered(car);

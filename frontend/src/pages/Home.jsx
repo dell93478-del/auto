@@ -20,7 +20,7 @@ const FAQS = [
   },
   {
     q: 'Which cars can I see in 3D?',
-    a: 'All except the Mercedes-Benz, which is shown in photos. You can also look inside the Aston Martin, BMW, Audi and Cadillac. The Aston Martin is shown as a DB11 coupe.'
+    a: 'All of them, and you can look inside every one. The Aston Martin is shown as a DB11 coupe, and the Mercedes-Benz as an earlier E-Class sedan.'
   },
   {
     q: 'Can I hear the engine?',

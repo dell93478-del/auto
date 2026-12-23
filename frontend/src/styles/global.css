@@ -303,7 +303,7 @@ html:has(.app.is-dark) { background: #0a0c0e; }
 .build-steps button { min-height: 44px; flex-shrink: 0; color: var(--ink-3); font-size: 0.875rem; font-weight: 500; border-bottom: 2px solid transparent; }
 .build-steps button:hover { color: var(--ink); }
 .build-steps button[aria-current] { color: var(--ink); border-color: var(--ink); }
-.build-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px; display: grid; gap: 16px; align-content: start; }
+.build-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px; display: grid; gap: 16px; align-content: start; grid-auto-rows: max-content; }
 .build-body h2 { font-size: 1.25rem; }
 .build-body h3 { font-size: 1rem; margin-top: 10px; }
 .build-options { display: grid; border-top: 1px solid var(--line); }
@@ -328,7 +328,7 @@ html:has(.app.is-dark) { background: #0a0c0e; }
 .btn-start:hover { background: #a40d14; }
 .btn-start:active { background: #860a10; }
 .btn-start:disabled { background: #6f2a2d; color: #fff; opacity: 1; }
-.revs { width: 100%; max-width: 330px; justify-self: center; }
+.revs { display: block; width: min(100%, 330px); height: auto; aspect-ratio: 200 / 172; justify-self: center; }
 .revs path, .revs line { fill: none; }
 .revs-track { stroke: var(--line); stroke-width: 7; }
 .revs-red { stroke: #c1121a; stroke-width: 7; }
@@ -348,8 +348,8 @@ html:has(.app.is-dark) { background: #0a0c0e; }
 .build-stage .rendered { border-radius: 0; min-height: 0; }
 .rendered-top { position: absolute; left: 16px; top: 16px; z-index: 3; }
 .rendered-dock { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 32px; padding: 14px 16px; background: var(--stage); color: #aab2b6; }
-.rendered-note button { text-decoration: underline; text-underline-offset: 3px; }
-.rendered-note button:hover { color: #fff; }
+.rendered-note a, .rendered-note button { text-decoration: underline; text-underline-offset: 3px; }
+.rendered-note a:hover, .rendered-note button:hover { color: #fff; }
 .turn-view { position: relative; flex: 1 1 0; min-height: 0; background: #1b1f23; }
 .turn-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 .turn-view canvas:active { cursor: grabbing; }
