@@ -1,5 +1,4 @@
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const { isDev } = require('../src/config/security');
 
 const brandsSeed = [
@@ -431,43 +430,31 @@ const accessoriesSeed = [
   }
 ];
 
+// Development gets a sample customer and owner with a public password. A live site gets only the owner,
+// from ADMIN_EMAIL and ADMIN_PASSWORD.
 async function createSeedUsers() {
-  // The sample password is public, so it is only used in development. Elsewhere the sample accounts
-  // get SEED_USER_PASSWORD, or a random password nobody knows.
-  const password = process.env.SEED_USER_PASSWORD || (isDev() ? 'Autoverse@2026' : crypto.randomBytes(24).toString('hex'));
-  const passwordHash = await bcrypt.hash(password, 10);
-  return [
-    {
-      id: 'user-demo-1',
-      name: 'Alex Vance',
-      email: 'alex@autoverse.luxury',
-      phone: '+15550109988',
-      passwordHash,
-      role: 'USER',
-      isEmailVerified: true,
-      isPhoneVerified: true,
-      city: 'San Francisco, US',
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: 'user-admin-1',
-      name: 'Elena Rostova',
-      email: 'admin@autoverse.luxury',
-      phone: '+15550100001',
-      passwordHash,
-      role: 'ADMIN',
-      isEmailVerified: true,
-      isPhoneVerified: true,
-      city: 'Munich, DE',
-      createdAt: new Date().toISOString()
+  const base = { isEmailVerified: true, isPhoneVerified: false, tokenVersion: 0, createdAt: new Date().toISOString() };
+  if (!isDev()) {
+    const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, ADMIN_PHONE } = process.env;
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
+      throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters) to create the owner account.');
     }
+    return [{
+      ...base, id: 'user-owner', name: ADMIN_NAME || 'Owner', email: ADMIN_EMAIL.trim().toLowerCase(), phone: ADMIN_PHONE || 'owner',
+      passwordHash: await bcrypt.hash(ADMIN_PASSWORD, 12), role: 'ADMIN'
+    }];
+  }
+  const passwordHash = await bcrypt.hash('Autoverse@2026', 10);
+  return [
+    { ...base, id: 'user-demo-1', name: 'Alex Vance', email: 'alex@autoverse.luxury', phone: '+15550109988', passwordHash, role: 'USER', city: 'San Francisco, US' },
+    { ...base, id: 'user-admin-1', name: 'Elena Rostova', email: 'admin@autoverse.luxury', phone: '+15550100001', passwordHash, role: 'ADMIN', city: 'Munich, DE' }
   ];
 }
 
+// Safe to run at every start: it only adds what's missing and never overwrites the owner's changes.
 async function seedWithPrisma(prisma) {
-  const users = await createSeedUsers();
-  for (const u of users) {
-    await prisma.users.upsert({ where: { email: u.email }, update: {}, create: u });
+  if (isDev() || !(await prisma.users.findFirst({ where: { role: 'ADMIN' } }))) {
+    for (const u of await createSeedUsers()) await prisma.users.upsert({ where: { email: u.email }, update: {}, create: u });
   }
   for (const b of brandsSeed) {
     await prisma.brands.upsert({ where: { slug: b.slug }, update: {}, create: b });
@@ -494,15 +481,16 @@ async function seedWithPrisma(prisma) {
 }
 
 if (require.main === module) {
+  require('dotenv').config();
   const { PrismaClient } = require('@prisma/client');
   const prisma = new PrismaClient();
   seedWithPrisma(prisma)
     .then(() => {
-      console.log('AUTOVERSE Prisma seed complete.');
+      console.log('Cars and owner account are in the database.');
       return prisma.$disconnect();
     })
     .catch((err) => {
-      console.error('Seed failed:', err);
+      console.error('Seed failed:', err.message);
       process.exit(1);
     });
 }

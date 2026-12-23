@@ -6,7 +6,7 @@ import { formatDate } from '../config/site';
 import Sidebar from '../components/Sidebar';
 
 const TYPES = { TEST_DRIVE: 'Test drive', PURCHASE_RESERVATION: 'Reservation' };
-const STATUSES = { CONFIRMED: 'Confirmed', CANCELLED: 'Cancelled', PENDING: 'Pending', COMPLETED: 'Completed' };
+const STATUSES = { CONFIRMED: 'Confirmed', CANCELLED: 'Cancelled', PENDING: 'Waiting for us to confirm', COMPLETED: 'Completed' };
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -46,7 +46,7 @@ export default function Dashboard() {
     setTimeout(logout, 0);
   };
 
-  const unverified = user && !(user.isEmailVerified && user.isPhoneVerified);
+  const unverified = user && !user.isEmailVerified;
 
   return (
     <div className="container page">
@@ -66,7 +66,7 @@ export default function Dashboard() {
         <div className="form">
           {unverified && (
             <div className="panel row" style={{ justifyContent: 'space-between' }}>
-              <span>Verify your email and phone so we can confirm your appointments.</span>
+              <span>Verify your email so our confirmations reach you.</span>
               <Link to="/verify-otp" className="btn btn-outline btn-sm">Verify now</Link>
             </div>
           )}
@@ -85,13 +85,13 @@ export default function Dashboard() {
                   <div>
                     <h3>{b.car?.name || 'Car'}</h3>
                     <p className="muted">
-                      {TYPES[b.bookingType] || 'Appointment'}, {formatDate(b.scheduledDate)}
+                      {TYPES[b.bookingType] || 'Appointment'}, {formatDate(b.scheduledDate, b.showroomCity)}
                       <br />
                       {b.showroomCity}
                     </p>
                   </div>
                   <span className={`status ${b.status === 'CANCELLED' ? 'is-off' : ''}`}>{STATUSES[b.status] || b.status}</span>
-                  {b.status === 'CANCELLED' ? (
+                  {!['PENDING', 'CONFIRMED'].includes(b.status) ? (
                     <span />
                   ) : (
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => cancel(b)}>Cancel</button>

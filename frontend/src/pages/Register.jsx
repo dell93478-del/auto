@@ -29,7 +29,7 @@ export default function Register() {
           from: state?.from,
           email: result.user?.email || form.email,
           phone: result.user?.phone || form.phone,
-          demoCodes: { email: result?.otp?.email?.demoCode, phone: result?.otp?.phone?.demoCode }
+          demoCodes: { email: result?.otp?.email?.demoCode }
         }
       });
     } catch (err) {
@@ -72,6 +72,9 @@ export default function Register() {
           <button type="submit" disabled={submitting} className="btn btn-primary btn-block">
             {submitting ? 'Creating account' : 'Create account'}
           </button>
+          <p className="small muted">
+            By creating an account you agree to our <Link to="/terms" className="link">Terms</Link> and <Link to="/privacy" className="link">Privacy</Link>.
+          </p>
           <p className="muted">
             Already have an account? <Link to="/login" state={state} className="link" style={{ color: 'var(--ink)' }}>Sign in</Link>
           </p>

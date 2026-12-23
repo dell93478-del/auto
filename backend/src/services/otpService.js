@@ -2,124 +2,72 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const generateOTP = require('../utils/generateOTP');
 const { isDev } = require('../config/security');
-const { sendOTPEmail } = require('./emailService');
-const { sendOTPSMS } = require('./smsService');
+const { sendOTPEmail, sendResetEmail } = require('./emailService');
 const { usePrisma, prisma, memoryStore, ensureMemorySeed } = require('../config/database');
 
+const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
+const newest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+
+// channel: EMAIL verifies an address, RESET allows a new password. A code for one never works for the other.
 async function createAndSendOTP({ userId = null, target, channel }) {
   const code = generateOTP(6);
   const codeHash = await bcrypt.hash(code, 8);
-  const expiryMinutes = Number(process.env.OTP_EXPIRY_MINUTES || 10);
-  const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
+  const expiresAt = new Date(Date.now() + Number(process.env.OTP_EXPIRY_MINUTES || 10) * 60 * 1000);
 
-  if (usePrisma && prisma) {
-    await prisma.oTPVerifications.create({
-      data: { userId, target, channel, codeHash, expiresAt }
-    });
+  if (usePrisma) {
+    await prisma.oTPVerifications.create({ data: { userId, target, channel, codeHash, expiresAt } });
   } else {
     await ensureMemorySeed();
     memoryStore.otpVerifications.push({
-      id: crypto.randomUUID(),
-      userId,
-      target,
-      channel,
-      codeHash,
-      expiresAt: expiresAt.toISOString(),
-      verified: false,
-      attempts: 0,
-      createdAt: new Date().toISOString()
+      id: crypto.randomUUID(), userId, target, channel, codeHash,
+      expiresAt: expiresAt.toISOString(), verified: false, attempts: 0, createdAt: new Date().toISOString()
     });
   }
 
-  if (channel === 'EMAIL') {
-    await sendOTPEmail(target, code);
-  } else {
-    await sendOTPSMS(target, code);
-  }
-
-  const response = {
-    target,
-    channel,
-    expiresAt: expiresAt.toISOString()
-  };
-  if (isDev()) {
-    response.demoCode = code;
-  }
-  return response;
+  await (channel === 'RESET' ? sendResetEmail : sendOTPEmail)(target, code);
+  return { target, channel, expiresAt: expiresAt.toISOString(), ...(isDev() && { demoCode: code }) };
 }
 
-async function verifyOTPCode({ target, channel, code }) {
-  let record = null;
+// Checks the newest code and uses it up. Throws if it's wrong.
+async function useCode({ target, channel, code }) {
+  await ensureMemorySeed();
+  const record = usePrisma
+    ? await prisma.oTPVerifications.findFirst({ where: { target, channel, verified: false }, orderBy: { createdAt: 'desc' } })
+    : memoryStore.otpVerifications.filter((r) => r.target === target && r.channel === channel && !r.verified).sort(newest)[0];
 
-  if (usePrisma && prisma) {
-    record = await prisma.oTPVerifications.findFirst({
-      where: { target, channel, verified: false },
-      orderBy: { createdAt: 'desc' }
+  if (!record || new Date(record.expiresAt) < new Date()) throw fail('That code has expired. Ask for a new one.');
+
+  // Count the attempt first, so guessing many codes at once can't get past the limit.
+  if (usePrisma) {
+    const { count } = await prisma.oTPVerifications.updateMany({
+      where: { id: record.id, verified: false, attempts: { lt: 5 } },
+      data: { attempts: { increment: 1 } }
     });
+    if (!count) throw fail('Too many wrong codes. Ask for a new one.', 429);
   } else {
-    await ensureMemorySeed();
-    const matches = memoryStore.otpVerifications
-      .filter((r) => r.target === target && r.channel === channel && !r.verified)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    record = matches[0] || null;
+    if (record.attempts >= 5) throw fail('Too many wrong codes. Ask for a new one.', 429);
+    record.attempts += 1;
   }
 
-  if (!record) {
-    const err = new Error('No pending OTP found for this target');
-    err.statusCode = 400;
-    throw err;
-  }
+  if (!(await bcrypt.compare(code, record.codeHash))) throw fail('That code isn’t right. Check it and try again.');
 
-  if (new Date(record.expiresAt) < new Date()) {
-    const err = new Error('OTP code has expired');
-    err.statusCode = 400;
-    throw err;
-  }
-
-  if (record.attempts >= 5) {
-    const err = new Error('Maximum OTP verification attempts exceeded');
-    err.statusCode = 429;
-    throw err;
-  }
-
-  const isMatch = await bcrypt.compare(code, record.codeHash);
-  if (!isMatch) {
-    if (usePrisma && prisma) {
-      await prisma.oTPVerifications.update({
-        where: { id: record.id },
-        data: { attempts: record.attempts + 1 }
-      });
-    } else {
-      record.attempts += 1;
-    }
-    const err = new Error('Invalid OTP code');
-    err.statusCode = 400;
-    throw err;
-  }
-
-  let updatedUser = null;
-  if (usePrisma && prisma) {
-    await prisma.oTPVerifications.update({
-      where: { id: record.id },
-      data: { verified: true }
-    });
-    const whereUser = channel === 'EMAIL' ? { email: target } : { phone: target };
-    const field = channel === 'EMAIL' ? { isEmailVerified: true } : { isPhoneVerified: true };
-    updatedUser = await prisma.users.updateMany({ where: whereUser, data: field });
+  if (usePrisma) {
+    const { count } = await prisma.oTPVerifications.updateMany({ where: { id: record.id, verified: false }, data: { verified: true } });
+    if (!count) throw fail('That code has expired. Ask for a new one.');
   } else {
     record.verified = true;
-    const user = memoryStore.users.find((u) =>
-      channel === 'EMAIL' ? u.email === target : u.phone === target
-    );
-    if (user) {
-      if (channel === 'EMAIL') user.isEmailVerified = true;
-      else user.isPhoneVerified = true;
-      const { passwordHash, ...safe } = user;
-      updatedUser = safe;
-    }
   }
-
-  return { verified: true, channel, target, user: updatedUser };
 }
 
-module.exports = { createAndSendOTP, verifyOTPCode };
+async function verifyEmail({ target, code }) {
+  await useCode({ target, channel: 'EMAIL', code });
+  if (usePrisma) {
+    await prisma.users.updateMany({ where: { email: target }, data: { isEmailVerified: true } });
+  } else {
+    const user = memoryStore.users.find((u) => u.email === target);
+    if (user) user.isEmailVerified = true;
+  }
+  return { verified: true, channel: 'EMAIL', target };
+}
+
+module.exports = { createAndSendOTP, useCode, verifyEmail };

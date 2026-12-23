@@ -1,5 +1,6 @@
 const { verifyToken } = require('../utils/generateToken');
 const { errorResponse } = require('../utils/responseHandler');
+const { sanitizeUser } = require('../services/authService');
 const { usePrisma, prisma, memoryStore, ensureMemorySeed } = require('../config/database');
 
 async function authMiddleware(req, res, next) {
@@ -20,12 +21,11 @@ async function authMiddleware(req, res, next) {
       user = memoryStore.users.find((u) => u.id === decoded.id);
     }
 
-    if (!user) {
-      return errorResponse(res, 'User account not found', 401);
+    if (!user || (decoded.v || 0) !== (user.tokenVersion || 0)) {
+      return errorResponse(res, 'Sign in again', 401);
     }
 
-    const { passwordHash, ...safeUser } = user;
-    req.user = safeUser;
+    req.user = sanitizeUser(user);
     next();
   } catch (err) {
     return errorResponse(res, 'Invalid or expired authentication token', 401);

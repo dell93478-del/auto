@@ -1,33 +1,18 @@
 const { body } = require('express-validator');
 
-const registerValidator = [
-  body('name').trim().notEmpty().withMessage('Full name is required').isLength({ min: 2, max: 80 }),
-  body('email').trim().isEmail().withMessage('Valid email address is required').normalizeEmail(),
-  body('phone').trim().notEmpty().withMessage('Phone number is required').matches(/^\+?[0-9\s-]{8,18}$/).withMessage('Invalid phone number format'),
-  body('password')
-    .isString()
-    .isLength({ min: 8, max: 72 })
-    .withMessage('Password must be between 8 and 72 characters')
-];
-
-const loginValidator = [
-  body('email').trim().isEmail().withMessage('Valid email is required').normalizeEmail(),
-  body('password').isString().notEmpty().withMessage('Password is required')
-];
-
-const sendOtpValidator = [
-  body('channel').isIn(['EMAIL', 'PHONE']).withMessage('Channel must be EMAIL or PHONE')
-];
-
-const verifyOtpValidator = [
-  body('target').trim().notEmpty().withMessage('Email or phone target is required'),
-  body('channel').isIn(['EMAIL', 'PHONE']).withMessage('Channel must be EMAIL or PHONE'),
-  body('code').isString().trim().matches(/^[0-9]{6}$/).withMessage('6-digit OTP code is required')
-];
+const email = (field = 'email') => body(field).isString().trim().isEmail().withMessage('Enter a valid email address').toLowerCase();
+const newPassword = () => body('password').isString().isLength({ min: 8, max: 72 }).withMessage('Password must be between 8 and 72 characters');
+const code = () => body('code').isString().trim().matches(/^[0-9]{6}$/).withMessage('Enter the 6-digit code');
 
 module.exports = {
-  registerValidator,
-  loginValidator,
-  sendOtpValidator,
-  verifyOtpValidator
+  registerValidator: [
+    body('name').isString().trim().isLength({ min: 2, max: 80 }).withMessage('Enter your full name'),
+    email(),
+    body('phone').isString().trim().matches(/^\+?[0-9\s-]{8,18}$/).withMessage('Enter a valid phone number'),
+    newPassword()
+  ],
+  loginValidator: [email(), body('password').isString().notEmpty().withMessage('Password is required')],
+  verifyOtpValidator: [email('target'), code()],
+  forgotValidator: [email()],
+  resetValidator: [email(), code(), newPassword()]
 };

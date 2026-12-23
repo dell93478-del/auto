@@ -15,6 +15,7 @@ enum UserRole {
 enum OTPChannel {
   EMAIL
   PHONE
+  RESET
 }
 
 enum BookingType {
@@ -45,6 +46,7 @@ model Users {
   role            UserRole           @default(USER)
   isEmailVerified Boolean            @default(false)
   isPhoneVerified Boolean            @default(false)
+  tokenVersion    Int                @default(0)
   avatarUrl       String?
   city            String?
   createdAt       DateTime           @default(now())
@@ -196,6 +198,8 @@ model Bookings {
   car      Cars       @relation(fields: [carId], references: [id], onDelete: Cascade)
   payments Payments[]
 
+  @@index([userId])
+  @@index([carId, scheduledDate])
   @@map("Bookings")
 }
 
@@ -257,5 +261,18 @@ model OTPVerifications {
 
   user Users? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([target, channel])
   @@map("OTPVerifications")
+}
+
+model ContactMessages {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("ContactMessages")
 }

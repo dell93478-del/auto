@@ -4,7 +4,7 @@ const { successResponse, errorResponse } = require('../utils/responseHandler');
 
 async function getAccessories(req, res, next) {
   try {
-    const { category, search } = req.query;
+    const [category, search] = [req.query.category, req.query.search].map((v) => (typeof v === 'string' ? v : ''));
     let items;
     if (usePrisma && prisma) {
       items = await prisma.accessories.findMany();

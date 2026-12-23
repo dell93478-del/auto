@@ -1,0 +1,10 @@
+# Only these folders go into the image. Secrets and local builds never do.
+*
+!backend
+!frontend
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+backend/tests

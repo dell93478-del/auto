@@ -38,7 +38,7 @@ async function listCars(filters = {}) {
     return prisma.cars.findMany({
       where,
       include: { brand: true, category: true, images: true, models3D: true, specifications: true },
-      orderBy: { featured: 'desc' }
+      orderBy: [{ featured: 'desc' }, { createdAt: 'asc' }]
     });
   }
 
@@ -82,7 +82,7 @@ async function getCarById(idOrSlug) {
   if (usePrisma && prisma) {
     return prisma.cars.findFirst({
       where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
-      include: { brand: true, category: true, images: true, models3D: true, specifications: true, reviews: true }
+      include: { brand: true, category: true, images: true, models3D: true, specifications: true, reviews: { select: { id: true, rating: true, title: true, comment: true, createdAt: true } } }
     });
   }
   await ensureMemorySeed();
@@ -130,6 +130,7 @@ async function createCar(payload) {
 
 async function updateCar(id, payload) {
   if (usePrisma && prisma) {
+    if (!(await prisma.cars.findUnique({ where: { id } }))) return null;
     return prisma.cars.update({ where: { id }, data: payload });
   }
   await ensureMemorySeed();

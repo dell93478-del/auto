@@ -25,14 +25,14 @@ function VerifyPanel({ channel, title, target, verified, initialCode, onVerified
   const verify = (e) => {
     e.preventDefault();
     run(async () => {
-      await authService.verifyOtp({ target, channel, code });
+      await authService.verifyOtp({ target, code });
       await onVerified();
     });
   };
 
   const resend = () =>
     run(async () => {
-      const res = await authService.sendOtp({ channel });
+      const res = await authService.sendOtp();
       setTestCode(res?.demoCode);
       setMessage({ type: 'success', text: 'We’ve sent a new code.' });
     });
@@ -78,10 +78,10 @@ function VerifyPanel({ channel, title, target, verified, initialCode, onVerified
 export default function OTPVerification() {
   const { state } = useLocation();
   const { user, refreshUser } = useAuth();
-  const [done, setDone] = useState({});
+  const [done, setDone] = useState(false);
 
-  const onVerified = (channel) => async () => {
-    setDone((prev) => ({ ...prev, [channel]: true }));
+  const onVerified = async () => {
+    setDone(true);
     await refreshUser().catch(() => {});
   };
 
@@ -89,26 +89,17 @@ export default function OTPVerification() {
     <div className="container page">
       <div className="page-head">
         <div>
-          <h1>Verify your details</h1>
-          <p className="lede">Enter the codes we sent to your email and phone so we can confirm your appointments.</p>
+          <h1>Verify your email</h1>
+          <p className="lede">Enter the code we emailed you, so our confirmations reach you. Check your spam folder too.</p>
         </div>
       </div>
-      <div className="form-2" style={{ maxWidth: 920, alignItems: 'start' }}>
+      <div style={{ maxWidth: 520 }}>
         <VerifyPanel
-          channel="EMAIL"
           title="Email"
           target={state?.email || user?.email}
-          verified={done.EMAIL || user?.isEmailVerified}
+          verified={done || user?.isEmailVerified}
           initialCode={state?.demoCodes?.email}
-          onVerified={onVerified('EMAIL')}
-        />
-        <VerifyPanel
-          channel="PHONE"
-          title="Phone"
-          target={state?.phone || user?.phone}
-          verified={done.PHONE || user?.isPhoneVerified}
-          initialCode={state?.demoCodes?.phone}
-          onVerified={onVerified('PHONE')}
+          onVerified={onVerified}
         />
       </div>
       <p style={{ marginTop: 28 }}>

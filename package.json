@@ -1,0 +1,12 @@
+{
+  "name": "autoverse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Autoverse car showroom: the website and its server together, for going online",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "npm --prefix backend ci --include=dev && npm --prefix frontend ci --include=dev && npm --prefix backend run prisma:generate && npm --prefix frontend run build",
+    "start": "npm --prefix backend run start:live",
+    "test": "npm --prefix backend test"
+  }
+}

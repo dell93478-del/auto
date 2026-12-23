@@ -1,4 +1,5 @@
 const { PrismaClient } = require('@prisma/client');
+const { isDev } = require('./security');
 const {
   brandsSeed,
   categoriesSeed,
@@ -27,11 +28,12 @@ const memoryStore = {
   favourites: [],
   reviews: [],
   payments: [],
-  otpVerifications: []
+  otpVerifications: [],
+  messages: []
 };
 
 async function ensureMemorySeed() {
-  if (memoryStore.initialized) return;
+  if (usePrisma || memoryStore.initialized) return;
   memoryStore.users = await createSeedUsers();
   memoryStore.brands = JSON.parse(JSON.stringify(brandsSeed));
   memoryStore.categories = JSON.parse(JSON.stringify(categoriesSeed));
@@ -77,6 +79,7 @@ async function connectDatabase() {
     await prisma.$connect();
     return { mode: 'postgresql-prisma' };
   }
+  if (!isDev()) throw new Error('USE_PRISMA=true is required on a live site: without the database, bookings are lost at every restart.');
   await ensureMemorySeed();
   return { mode: 'in-memory-fallback' };
 }

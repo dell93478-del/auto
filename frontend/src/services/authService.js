@@ -9,8 +9,18 @@ export const authService = {
     const { data } = await api.post('/auth/login', payload);
     return data.data;
   },
-  async sendOtp({ channel }) {
-    const { data } = await api.post('/auth/send-otp', { channel });
+  async forgotPassword(email) {
+    const { data } = await api.post('/auth/forgot-password', { email });
+    return data.data;
+  },
+  async resetPassword(payload) {
+    await api.post('/auth/reset-password', payload);
+  },
+  async deleteAccount(password) {
+    await api.delete('/users/me', { data: { password } });
+  },
+  async sendOtp() {
+    const { data } = await api.post('/auth/send-otp');
     return data.data;
   },
   async verifyOtp(payload) {

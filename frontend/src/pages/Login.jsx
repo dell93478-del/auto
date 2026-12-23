@@ -48,6 +48,7 @@ export default function Login() {
             <h1>Sign in</h1>
             <p className="muted">Manage your appointments and saved cars.</p>
           </div>
+          {state?.message && !error && <div className="alert alert-success" role="status">{state.message}</div>}
           {error && <div className="alert alert-error" role="alert">{error}</div>}
           <div className="field">
             <label htmlFor="l-email">Email</label>
@@ -71,6 +72,7 @@ export default function Login() {
               Use test account (development only)
             </button>
           )}
+          <p className="muted"><Link to="/forgot-password" className="link" style={{ color: 'var(--ink)' }}>Forgot your password?</Link></p>
           <p className="muted">
             New here? <Link to="/register" state={state} className="link" style={{ color: 'var(--ink)' }}>Create an account</Link>
           </p>

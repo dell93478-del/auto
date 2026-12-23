@@ -1,92 +1,83 @@
 const crypto = require('crypto');
 const { usePrisma, prisma, memoryStore, ensureMemorySeed } = require('../config/database');
+const { business } = require('../config/business');
 const { getCarById } = require('./carService');
+const { sendBookingEmails } = require('./emailService');
 
-async function createBooking({ userId, carId, bookingType = 'TEST_DRIVE', scheduledDate, showroomCity, selectedColor, notes }) {
+const fail = (message, statusCode) => Object.assign(new Error(message), { statusCode });
+const OPEN = ['PENDING', 'CONFIRMED'];
+const CAR = { include: { brand: true, images: true } };
+const USER = { select: { id: true, name: true, email: true, phone: true, isEmailVerified: true } };
+
+const withoutUser = ({ user, ...booking }) => booking;
+const join = async (b) => {
+  const u = memoryStore.users.find((x) => x.id === b.userId);
+  return { ...b, car: await getCarById(b.carId), user: u && { id: u.id, name: u.name, email: u.email, phone: u.phone, isEmailVerified: u.isEmailVerified } };
+};
+
+async function createBooking({ user, carId, bookingType = 'TEST_DRIVE', scheduledDate, showroomCity, selectedColor, notes }) {
   const car = await getCarById(carId);
-  if (!car) {
-    const err = new Error('Selected vehicle not found');
-    err.statusCode = 404;
-    throw err;
-  }
+  if (!car) throw fail('Selected vehicle not found', 404);
 
-  const totalAmount = bookingType === 'PURCHASE_RESERVATION' ? 2500 : 0;
+  const when = new Date(scheduledDate);
+  const slot = { carId: car.id, showroomCity };
+  const taken = usePrisma
+    ? await prisma.bookings.findFirst({ where: { ...slot, scheduledDate: when, status: { in: OPEN } } })
+    : memoryStore.bookings.find((b) => b.carId === car.id && b.showroomCity === showroomCity && new Date(b.scheduledDate).getTime() === when.getTime() && OPEN.includes(b.status));
+  if (taken) throw fail('That car is already booked at that time. Choose another time.', 409);
 
-  if (usePrisma && prisma) {
-    return prisma.bookings.create({
-      data: {
-        userId,
-        carId: car.id,
-        bookingType,
-        status: 'CONFIRMED',
-        scheduledDate: new Date(scheduledDate),
-        showroomCity,
-        selectedColor: selectedColor || car.defaultColor,
-        notes,
-        totalAmount
-      },
-      include: { car: { include: { brand: true, images: true } } }
-    });
-  }
-
-  await ensureMemorySeed();
-  const booking = {
-    id: crypto.randomUUID(),
-    userId,
-    carId: car.id,
+  const data = {
+    ...slot,
+    userId: user.id,
     bookingType,
-    status: 'CONFIRMED',
-    scheduledDate: new Date(scheduledDate).toISOString(),
-    showroomCity,
+    status: 'PENDING', // the owner confirms it
+    scheduledDate: when,
     selectedColor: selectedColor || car.defaultColor,
     notes: notes || '',
-    totalAmount,
-    createdAt: new Date().toISOString(),
-    car
+    totalAmount: bookingType === 'PURCHASE_RESERVATION' ? business.deposit : 0
   };
-  memoryStore.bookings.unshift(booking);
+  let booking;
+  if (usePrisma) {
+    booking = await prisma.bookings.create({ data, include: { car: CAR } });
+  } else {
+    booking = { id: crypto.randomUUID(), ...data, scheduledDate: when.toISOString(), createdAt: new Date().toISOString() };
+    memoryStore.bookings.unshift(booking);
+    booking = { ...booking, car };
+  }
+  void sendBookingEmails(booking, user, true);
   return booking;
 }
 
 async function getUserBookings(userId) {
-  if (usePrisma && prisma) {
-    return prisma.bookings.findMany({
-      where: { userId },
-      include: { car: { include: { brand: true, images: true } } },
-      orderBy: { createdAt: 'desc' }
-    });
-  }
-
+  if (usePrisma) return prisma.bookings.findMany({ where: { userId }, include: { car: CAR }, orderBy: { createdAt: 'desc' } });
   await ensureMemorySeed();
-  return Promise.all(
-    memoryStore.bookings
-      .filter((b) => b.userId === userId)
-      .map(async (b) => ({ ...b, car: b.car || (await getCarById(b.carId)) }))
-  );
+  return (await Promise.all(memoryStore.bookings.filter((b) => b.userId === userId).map(join))).map(withoutUser);
 }
 
-async function updateBookingStatus(id, userId, status, isAdmin = false) {
-  if (usePrisma && prisma) {
-    const existing = await prisma.bookings.findUnique({ where: { id } });
-    if (!existing) return null;
-    if (!isAdmin && existing.userId !== userId) {
-      const err = new Error('Not authorized to modify this booking');
-      err.statusCode = 403;
-      throw err;
-    }
-    return prisma.bookings.update({ where: { id }, data: { status } });
-  }
-
+async function getAllBookings() {
+  if (usePrisma) return prisma.bookings.findMany({ include: { user: USER, car: { select: { id: true, name: true, slug: true, colors: true } } }, orderBy: { scheduledDate: 'desc' }, take: 500 });
   await ensureMemorySeed();
-  const booking = memoryStore.bookings.find((b) => b.id === id);
-  if (!booking) return null;
-  if (!isAdmin && booking.userId !== userId) {
-    const err = new Error('Not authorized to modify this booking');
-    err.statusCode = 403;
-    throw err;
-  }
-  booking.status = status;
-  return booking;
+  return (await Promise.all(memoryStore.bookings.map(join))).sort((a, b) => new Date(b.scheduledDate) - new Date(a.scheduledDate));
 }
 
-module.exports = { createBooking, getUserBookings, updateBookingStatus };
+async function updateBookingStatus(id, actor, status) {
+  await ensureMemorySeed();
+  const existing = usePrisma ? await prisma.bookings.findUnique({ where: { id } }) : memoryStore.bookings.find((b) => b.id === id);
+  if (!existing) return null;
+  const isAdmin = actor.role === 'ADMIN';
+  if (!isAdmin && existing.userId !== actor.id) throw fail('Not authorized to modify this booking', 403);
+  if (existing.status === status) return existing;
+  if (!OPEN.includes(existing.status)) throw fail('That appointment is already closed.', 409);
+
+  let booking;
+  if (usePrisma) {
+    booking = await prisma.bookings.update({ where: { id }, data: { status }, include: { car: CAR, user: USER } });
+  } else {
+    existing.status = status;
+    booking = await join(existing);
+  }
+  if (booking.user) void sendBookingEmails(booking, booking.user, !isAdmin);
+  return isAdmin ? booking : withoutUser(booking);
+}
+
+module.exports = { createBooking, getUserBookings, getAllBookings, updateBookingStatus };

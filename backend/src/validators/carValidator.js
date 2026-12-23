@@ -10,4 +10,12 @@ const createCarValidator = [
   body('transmission').trim().notEmpty().withMessage('Transmission is required')
 ];
 
-module.exports = { createCarValidator };
+const updateCarValidator = [
+  body(['name', 'tagline', 'description', 'mileage']).optional().isString().isLength({ min: 1, max: 2000 }),
+  body('price').optional().isFloat({ min: 1 }).withMessage('Enter a price').toFloat(),
+  body('year').optional().isInt({ min: 1950, max: 2100 }).toInt(),
+  body('condition').optional().isIn(['New', 'Used']),
+  body(['available', 'featured']).optional().isBoolean({ strict: true })
+];
+
+module.exports = { createCarValidator, updateCarValidator };

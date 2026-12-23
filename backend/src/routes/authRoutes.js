@@ -1,22 +1,19 @@
 const express = require('express');
-const authController = require('../controllers/authController');
+const auth = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
-const { loginLimiter, registerLimiter, otpLimiter } = require('../middleware/rateLimits');
-const validationMiddleware = require('../middleware/validationMiddleware');
-const {
-  registerValidator,
-  loginValidator,
-  sendOtpValidator,
-  verifyOtpValidator
-} = require('../validators/authValidator');
+const { loginLimiter, registerLimiter, otpLimiter, sendCodeLimiter } = require('../middleware/rateLimits');
+const validate = require('../middleware/validationMiddleware');
+const v = require('../validators/authValidator');
 
 const router = express.Router();
 
-router.post('/register', registerLimiter, registerValidator, validationMiddleware, authController.register);
-router.post('/login', loginLimiter, loginValidator, validationMiddleware, authController.login);
-router.post('/logout', authController.logout);
-router.post('/send-otp', otpLimiter, authMiddleware, sendOtpValidator, validationMiddleware, authController.sendOtp);
-router.post('/verify-otp', otpLimiter, verifyOtpValidator, validationMiddleware, authController.verifyOtp);
-router.get('/me', authMiddleware, authController.me);
+router.post('/register', registerLimiter, v.registerValidator, validate, auth.register);
+router.post('/login', loginLimiter, v.loginValidator, validate, auth.login);
+router.post('/logout', auth.logout);
+router.post('/send-otp', sendCodeLimiter, authMiddleware, auth.sendOtp);
+router.post('/verify-otp', otpLimiter, v.verifyOtpValidator, validate, auth.verifyOtp);
+router.post('/forgot-password', sendCodeLimiter, v.forgotValidator, validate, auth.forgotPassword);
+router.post('/reset-password', otpLimiter, v.resetValidator, validate, auth.resetPassword);
+router.get('/me', authMiddleware, auth.me);
 
 module.exports = router;

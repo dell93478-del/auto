@@ -37,15 +37,16 @@ export default function Footer() {
             <ul>
               <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
               <li><a href={`tel:${SITE.phone.replace(/[^+\d]/g, '')}`}>{SITE.phone}</a></li>
-              {SITE.showrooms.map((name) => (
-                <li key={name} className="plain">{name}</li>
+              {SITE.showrooms.map((s) => (
+                <li key={s.name} className="plain">{s.name}</li>
               ))}
+              <li><Link to="/contact">Send a message</Link></li>
             </ul>
           </div>
         </div>
         <SoundCredits />
         <div className="footer-base">
-          <span>© {new Date().getFullYear()} {SITE.name}</span>
+          <span className="row">© {new Date().getFullYear()} {SITE.name} <Link to="/privacy" className="link">Privacy</Link> <Link to="/terms" className="link">Terms</Link></span>
           <p>
             Brand names and logos belong to their respective owners. Photos and 3D models are for illustration and may
             differ from the car supplied.

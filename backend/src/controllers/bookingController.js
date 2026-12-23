@@ -5,16 +5,8 @@ async function createBooking(req, res, next) {
   try {
     // Only these fields may come from the request; the owner is always the signed-in user.
     const { carId, bookingType, scheduledDate, showroomCity, selectedColor, notes } = req.body;
-    const booking = await bookingService.createBooking({
-      userId: req.user.id,
-      carId,
-      bookingType,
-      scheduledDate,
-      showroomCity,
-      selectedColor,
-      notes
-    });
-    return successResponse(res, booking, 'Booking confirmed', 201);
+    const booking = await bookingService.createBooking({ user: req.user, carId, bookingType, scheduledDate, showroomCity, selectedColor, notes });
+    return successResponse(res, booking, 'Booking requested', 201);
   } catch (err) {
     next(err);
   }
@@ -22,8 +14,7 @@ async function createBooking(req, res, next) {
 
 async function getMyBookings(req, res, next) {
   try {
-    const bookings = await bookingService.getUserBookings(req.user.id);
-    return successResponse(res, bookings, 'User bookings retrieved');
+    return successResponse(res, await bookingService.getUserBookings(req.user.id), 'User bookings retrieved');
   } catch (err) {
     next(err);
   }
@@ -31,12 +22,7 @@ async function getMyBookings(req, res, next) {
 
 async function cancelBooking(req, res, next) {
   try {
-    const booking = await bookingService.updateBookingStatus(
-      req.params.id,
-      req.user.id,
-      'CANCELLED',
-      req.user.role === 'ADMIN'
-    );
+    const booking = await bookingService.updateBookingStatus(req.params.id, req.user, 'CANCELLED');
     if (!booking) return errorResponse(res, 'Booking not found', 404);
     return successResponse(res, booking, 'Booking cancelled');
   } catch (err) {

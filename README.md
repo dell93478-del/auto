@@ -12,14 +12,18 @@ An immersive, cinematic luxury automotive showcase and real-time 3D vehicle conf
 - **Design System:** Archivo throughout; tokens in `src/styles/theme.css`. The homepage uses the dark theme (`.app.is-dark`), other pages the light one.
 - **Photos first, 3D on request:** the homepage opens with a photo (`src/components/home/PhotoHero.jsx`). `src/components/CarStage.jsx` shows a photo and only loads the 3D viewer when someone asks for it. Laptops with built-in graphics get the viewer without screen effects.
 - **Customizing studio:** `src/pages/Configurator.jsx`. Options, prices and engine figures are in `src/config/build.js` and are placeholders. Engine sounds are real recordings (`public/sound/cars/`, cue times and credits in `src/audio/recordings.js`, played by `recordedEngine.js`). The V12 and the electric motor are computed in `src/audio/engineSynth.js`, which is also the fallback. The shared starter motor is a clip, `public/sound/starter.mp3`, made with earshot from public-domain recordings. Lamp, roof and exhaust positions per car are in `src/three/vehicleConfig.js`.
-- **Business details:** showrooms, phone, email and deposit live in `src/config/site.js`. They are placeholders: replace them before launch.
+- **Business details:** name, showrooms, time zones, phone, email, currency and deposit live in `src/config/business.json`, which the server uses too. They are placeholders: replace them before launch.
 - **Media Optimization:** Responsive AVIF & WebP photography (`1376w` and `768w`) served via `<PictureImage>` with original `.jpg` fallbacks preserved.
 
 ### Backend (`backend/`)
-- **API Server:** Node.js + Express 4 with Helmet, CORS, rate limiting, `express-validator`, JWT authentication, and dual Email/SMS OTP verification.
-- **Database:** Prisma ORM (`backend/prisma/schema.prisma`) supporting 13 PostgreSQL models (`Users`, `Brands`, `Categories`, `Cars`, `CarImages`, `CarModels3D`, `Specifications`, `Accessories`, `Bookings`, `Favourites`, `Reviews`, `Payments`, `OTPVerifications`) plus an automatic seeded in-memory relational store (`USE_PRISMA=false`) for zero-setup local evaluation and automated testing.
+- **API Server:** Node.js + Express 4 with Helmet, CORS, rate limiting, `express-validator`, JWT authentication, email verification and password reset by emailed code. In production it also serves the built website (`src/website.js`).
+- **Database:** Prisma ORM (`backend/prisma/schema.prisma`) supporting PostgreSQL models (`Users`, `Brands`, `Categories`, `Cars`, `CarImages`, `CarModels3D`, `Specifications`, `Accessories`, `Bookings`, `Favourites`, `Reviews`, `Payments`, `OTPVerifications`) plus an automatic seeded in-memory relational store (`USE_PRISMA=false`) for zero-setup local evaluation and automated testing.
 
 ---
+
+## Going live
+
+See [GO-LIVE.md](./GO-LIVE.md). `npm run build` then `npm start` in the project root runs the website, API and database setup as one server.
 
 ## Local Development Setup
 
@@ -49,10 +53,10 @@ Configure `backend/.env`:
 - **PostgreSQL mode:** Set `USE_PRISMA=true`, configure `DATABASE_URL`, and initialize the database:
   ```sh
   npm run prisma:generate
-  npm run prisma:migrate
+  npx prisma migrate deploy
   npm run prisma:seed
   ```
-- Keep all credentials, SMTP/Twilio/Cloudinary keys, and `JWT_SECRET` strictly private.
+- Keep all credentials, SMTP keys, and `JWT_SECRET` strictly private.
 
 Start the API server:
 

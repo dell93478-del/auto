@@ -1,52 +1,37 @@
-const { registerUser, loginUser } = require('../services/authService');
-const { createAndSendOTP, verifyOTPCode } = require('../services/otpService');
+const auth = require('../services/authService');
+const { createAndSendOTP, verifyEmail } = require('../services/otpService');
+const { isDev } = require('../config/security');
 const { successResponse } = require('../utils/responseHandler');
 
-async function register(req, res, next) {
+const handle = (fn) => async (req, res, next) => {
   try {
-    const result = await registerUser(req.body);
-    return successResponse(res, result, 'Registration successful. Verification OTPs dispatched.', 201);
+    await fn(req, res);
   } catch (err) {
     next(err);
   }
-}
+};
 
-async function login(req, res, next) {
-  try {
-    const result = await loginUser(req.body);
-    return successResponse(res, result, 'Login successful');
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function logout(req, res) {
-  return successResponse(res, null, 'Logged out successfully');
-}
-
-async function sendOtp(req, res, next) {
-  try {
-    const { channel } = req.body;
-    // Codes only ever go to the signed-in user's own contact details.
-    const target = channel === 'EMAIL' ? req.user.email : req.user.phone;
-    const result = await createAndSendOTP({ target, channel, userId: req.user.id });
-    return successResponse(res, result, `OTP dispatched via ${channel}`);
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function verifyOtp(req, res, next) {
-  try {
-    const result = await verifyOTPCode(req.body);
-    return successResponse(res, result, 'OTP verified successfully');
-  } catch (err) {
-    next(err);
-  }
-}
-
-async function me(req, res) {
-  return successResponse(res, req.user, 'Authenticated user profile');
-}
-
-module.exports = { register, login, logout, sendOtp, verifyOtp, me };
+module.exports = {
+  register: handle(async (req, res) => {
+    const { name, email, phone, password } = req.body;
+    successResponse(res, await auth.registerUser({ name, email, phone, password }), 'Account created', 201);
+  }),
+  login: handle(async (req, res) => successResponse(res, await auth.loginUser(req.body), 'Login successful')),
+  logout: (req, res) => successResponse(res, null, 'Logged out successfully'),
+  // Codes only ever go to the signed-in user's own address.
+  sendOtp: handle(async (req, res) =>
+    successResponse(res, await createAndSendOTP({ target: req.user.email, channel: 'EMAIL', userId: req.user.id }), 'Code sent')),
+  verifyOtp: handle(async (req, res) => successResponse(res, await verifyEmail(req.body), 'Email verified')),
+  forgotPassword: handle(async (req, res) => {
+    // Answer at once and the same way every time, so this can't be used to find out who has an account.
+    const sending = auth.requestReset(req.body.email).catch((err) => console.error('[Email not sent]', err.message));
+    const sent = isDev() ? await sending : null;
+    successResponse(res, sent?.demoCode ? { demoCode: sent.demoCode } : null, 'If that email has an account, a code is on its way');
+  }),
+  resetPassword: handle(async (req, res) => {
+    const { email, code, password } = req.body;
+    await auth.resetPassword({ email, code, password });
+    successResponse(res, null, 'Password changed');
+  }),
+  me: (req, res) => successResponse(res, req.user, 'Authenticated user profile')
+};

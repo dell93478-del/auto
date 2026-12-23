@@ -1,0 +1,2 @@
+# The server runs Linux, which can't run scripts with Windows line endings.
+* text eol=lf

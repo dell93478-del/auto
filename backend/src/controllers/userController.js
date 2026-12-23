@@ -23,8 +23,7 @@ async function updateProfile(req, res, next) {
         if (name) user.name = name;
         if (city) user.city = city;
         if (avatarUrl) user.avatarUrl = avatarUrl;
-        const { passwordHash, ...safe } = user;
-        updated = safe;
+        updated = sanitizeUser(user);
       }
     }
     return successResponse(res, updated, 'Profile updated');

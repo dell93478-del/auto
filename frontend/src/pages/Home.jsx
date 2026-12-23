@@ -12,7 +12,7 @@ import PictureImage from '../components/PictureImage';
 const FAQS = [
   {
     q: 'Is a test drive free?',
-    a: 'Yes. Choose a car, a showroom and a time, and we’ll have it ready for you. You can cancel from your account.'
+    a: 'Yes. Choose a car, a showroom and a time, and we’ll email you to confirm. You can cancel from your account.'
   },
   {
     q: 'How do I reserve a car?',
@@ -31,8 +31,8 @@ const FAQS = [
     a: 'Yes. Add parts to your list on the accessories page and include the list with your appointment. We’ll confirm fit and price with you.'
   },
   {
-    q: 'Why do you verify my email and phone?',
-    a: 'So we can confirm your appointment and reach you if a time changes.'
+    q: 'Why do you verify my email?',
+    a: 'So your confirmation reaches you, and so you can choose a new password if you forget it.'
   }
 ];
 

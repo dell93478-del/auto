@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import { readBuild } from '../config/build';
 import { useCart } from '../context/CartContext';
 import { bookingService } from '../services/bookingService';
-import { DEPOSIT, SITE, formatDate, money } from '../config/site';
+import { DEPOSIT, SITE, formatDate, money, showroomTime } from '../config/site';
 import PictureImage from '../components/PictureImage';
 
 const TIMES = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
@@ -30,7 +30,7 @@ export default function Booking() {
   const [carId, setCarId] = useState(params.get('car') || '');
   const [color, setColor] = useState(params.get('color') || '');
   const [type, setType] = useState('TEST_DRIVE');
-  const [showroom, setShowroom] = useState(SITE.showrooms[0]);
+  const [showroom, setShowroom] = useState(SITE.showrooms[0].name);
   const [date, setDate] = useState(() => localDate(2));
   const [time, setTime] = useState('11:00');
   const [notes, setNotes] = useState('');
@@ -63,7 +63,7 @@ export default function Booking() {
       const booking = await bookingService.createBooking({
         carId: car.id,
         bookingType: type,
-        scheduledDate: new Date(`${date}T${time}`).toISOString(),
+        scheduledDate: showroomTime(date, time, showroom).toISOString(),
         showroomCity: showroom,
         selectedColor: paint?.hex,
         notes: [notes.trim(), withBuild && build ? `Custom build: ${build.text}` : '', parts].filter(Boolean).join('\n')
@@ -88,10 +88,10 @@ export default function Booking() {
     return (
       <div className="container page">
         <div className="empty" role="status">
-          <h1>{reserving ? 'Your reservation is booked' : 'Your test drive is booked'}</h1>
+          <h1>{reserving ? 'We’ve received your reservation request' : 'We’ve received your test drive request'}</h1>
           <p className="lede">
-            {car.name} at {confirmed.showroomCity}, {formatDate(confirmed.scheduledDate)}.
-            {reserving && ` Please bring your ${money(DEPOSIT)} deposit to the showroom.`}
+            {car.name} at {confirmed.showroomCity}, {formatDate(confirmed.scheduledDate, confirmed.showroomCity)}. We’ll email you to confirm.
+            {reserving && ` You pay the ${money(DEPOSIT)} deposit at the showroom.`}
           </p>
           <div className="row">
             <Link to="/dashboard" className="btn btn-primary">View appointments</Link>
@@ -161,7 +161,7 @@ export default function Booking() {
           <div className="field">
             <label htmlFor="b-room">Showroom</label>
             <select id="b-room" className="input" value={showroom} onChange={(e) => setShowroom(e.target.value)}>
-              {SITE.showrooms.map((s) => <option key={s}>{s}</option>)}
+              {SITE.showrooms.map((s) => <option key={s.name}>{s.name}</option>)}
             </select>
           </div>
 
@@ -199,8 +199,9 @@ export default function Booking() {
 
           <div className="row" style={{ gap: 18 }}>
             <button type="submit" disabled={submitting} className="btn btn-primary">
-              {!isAuthenticated ? 'Sign in to book' : submitting ? 'Booking' : reserving ? 'Book reservation' : 'Book test drive'}
+              {!isAuthenticated ? 'Sign in to book' : submitting ? 'Sending' : reserving ? 'Request reservation' : 'Request test drive'}
             </button>
+            <span className="small muted">By booking you agree to our <Link to="/terms" className="link">Terms</Link> and <Link to="/privacy" className="link">Privacy</Link>.</span>
             {!isAuthenticated && <span className="small muted">You’ll need an account to manage your appointment.</span>}
           </div>
         </form>
@@ -213,7 +214,7 @@ export default function Booking() {
               <div><dt>Price</dt><dd className="num">{money(car.price)}</dd></div>
               <div><dt>Paint</dt><dd>{paint?.name}</dd></div>
               <div><dt>Showroom</dt><dd>{showroom}</dd></div>
-              <div><dt>When</dt><dd>{date ? formatDate(`${date}T${time}`) : 'Choose a date'}</dd></div>
+              <div><dt>When</dt><dd>{date ? formatDate(showroomTime(date, time, showroom), showroom) : 'Choose a date'}</dd></div>
               <div><dt>To pay online</dt><dd>Nothing</dd></div>
             </dl>
           </div>
