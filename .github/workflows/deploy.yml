@@ -38,6 +38,35 @@ jobs:
       # The sign-in tests need a secret; this one is thrown away after the run.
       - run: JWT_SECRET=$(openssl rand -hex 32) npm test
 
+  # The Vercel version: its real build, then sign-up, booking, owner and password reset with a database.
+  vercel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: autoverse
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:test@127.0.0.1:5432/autoverse?schema=public
+      ADMIN_EMAIL: owner@example.test
+      ADMIN_PASSWORD: only-for-this-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: "*/package-lock.json"
+      - run: npm --prefix backend ci --include=dev && npm --prefix frontend ci --include=dev
+      - run: node scripts/vercel-build.js
+        env:
+          VERCEL_ENV: production
+      - run: node scripts/check-live.mjs
+
   image:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -103,7 +132,7 @@ jobs:
           docker push "$image"
 
   deploy:
-    needs: [test, image]
+    needs: [test, vercel, image]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15

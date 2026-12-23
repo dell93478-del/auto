@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { usePrisma, prisma, memoryStore, ensureMemorySeed } = require('../config/database');
 const { sendContactEmail } = require('./emailService');
+const background = require('../utils/background');
 
 async function create({ name, email, phone, message }) {
   const data = { name, email, phone: phone || null, message };
@@ -10,7 +11,7 @@ async function create({ name, email, phone, message }) {
     await ensureMemorySeed();
     memoryStore.messages.unshift({ id: crypto.randomUUID(), ...data, handled: false, createdAt: new Date().toISOString() });
   }
-  void sendContactEmail(data);
+  background(sendContactEmail(data));
 }
 
 async function list() {

@@ -1,6 +1,7 @@
 const auth = require('../services/authService');
 const { createAndSendOTP, verifyEmail } = require('../services/otpService');
 const { isDev } = require('../config/security');
+const background = require('../utils/background');
 const { successResponse } = require('../utils/responseHandler');
 
 const handle = (fn) => async (req, res, next) => {
@@ -25,6 +26,7 @@ module.exports = {
   forgotPassword: handle(async (req, res) => {
     // Answer at once and the same way every time, so this can't be used to find out who has an account.
     const sending = auth.requestReset(req.body.email).catch((err) => console.error('[Email not sent]', err.message));
+    background(sending);
     const sent = isDev() ? await sending : null;
     successResponse(res, sent?.demoCode ? { demoCode: sent.demoCode } : null, 'If that email has an account, a code is on its way');
   }),

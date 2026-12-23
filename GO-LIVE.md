@@ -18,11 +18,29 @@ The website and its server run together as one program, with one PostgreSQL data
 
 **The Privacy and Terms pages.** They describe how the site really works, but have a lawyer in your country check them.
 
-## 2. Putting it on a server
+## 2. Putting it on Vercel
 
-Follow [deploy/README.md](deploy/README.md). It covers the AWS server, database, web address and email, step by step.
+1. In Vercel, choose **Add New > Project** and import the GitHub repository `auto`. Leave **Root Directory** and the build settings as they are: `vercel.json` sets them.
+2. Before the first deploy, add these under **Environment Variables**, for **Production** only:
 
-If a setting is missing, the site won't start, and its log says which one.
+| Name | Value |
+|---|---|
+| `JWT_SECRET` | A random value of at least 32 characters |
+| `ADMIN_EMAIL` | The email you will sign in with as the owner |
+| `ADMIN_PASSWORD` | At least 12 characters. Delete it from Vercel once you can sign in |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | From your email provider |
+| `EMAIL_FROM` | For example `Autoverse <no-reply@yourname.com>` |
+| `OWNER_EMAIL` | Where new bookings and messages are sent |
+| `CLIENT_URL` | Only once you have your own web address, for example `https://www.yourname.com` |
+
+3. In the project's **Storage** tab, create a **Neon** Postgres database in Singapore and connect it to **Production** only. It adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you.
+4. Redeploy. Each deploy updates the database and adds any missing cars. Later, every push to `main` goes live by itself.
+
+Until all of these are set, the showroom works but accounts, bookings and messages are off. **Logs** in Vercel says which setting is missing.
+
+Vercel's free Hobby plan is for personal use. A business needs a paid plan.
+
+To use AWS instead, follow [deploy/README.md](deploy/README.md).
 
 ## 3. Try it before you tell anyone
 

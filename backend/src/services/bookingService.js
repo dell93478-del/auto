@@ -3,6 +3,7 @@ const { usePrisma, prisma, memoryStore, ensureMemorySeed } = require('../config/
 const { business } = require('../config/business');
 const { getCarById } = require('./carService');
 const { sendBookingEmails } = require('./emailService');
+const background = require('../utils/background');
 
 const fail = (message, statusCode) => Object.assign(new Error(message), { statusCode });
 const OPEN = ['PENDING', 'CONFIRMED'];
@@ -44,7 +45,7 @@ async function createBooking({ user, carId, bookingType = 'TEST_DRIVE', schedule
     memoryStore.bookings.unshift(booking);
     booking = { ...booking, car };
   }
-  void sendBookingEmails(booking, user, true);
+  background(sendBookingEmails(booking, user, true));
   return booking;
 }
 
@@ -76,7 +77,7 @@ async function updateBookingStatus(id, actor, status) {
     existing.status = status;
     booking = await join(existing);
   }
-  if (booking.user) void sendBookingEmails(booking, booking.user, !isAdmin);
+  if (booking.user) background(sendBookingEmails(booking, booking.user, !isAdmin));
   return isAdmin ? booking : withoutUser(booking);
 }
 
