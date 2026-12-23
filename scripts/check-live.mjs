@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { createRequire } from 'node:module';
-import { openMailbox } from '../backend/tests/mailbox.js';
+import { openMailbox } from '../backend/tests/mailbox.mjs';
 
 const host = new URL(process.env.DATABASE_URL).hostname;
 if (!['127.0.0.1', 'localhost'].includes(host)) throw new Error('This check only runs against a test database on this computer.');
@@ -61,7 +61,7 @@ await mailTo(email, /is.confirmed/i);
 assert.equal((await customer('GET', '/bookings/my'))[0].status, 'CONFIRMED');
 step('the owner confirms it, and the customer gets an email');
 
-await customer('POST', '/favourites/toggle', { carId: cars[1].id });
+await customer('POST', '/favourites/toggle', { carId: cars[1].id }, 201);
 assert.equal((await customer('GET', '/favourites')).length, 1);
 await owner('PUT', `/cars/${cars[1].id}`, { price: 123456 });
 assert.equal((await guest('GET', `/cars/${cars[1].slug}`)).price, 123456);
