@@ -1,0 +1,25 @@
+/* Design tokens. The interface is neutral on purpose: the cars supply the colour. */
+:root {
+  color-scheme: light;
+
+  --paper: #f3f4f4;
+  --surface: #ffffff;
+  --ink: #111517;
+  --ink-2: #454c50;
+  --ink-3: #636b70;
+  --line: #d9dddf;
+  --line-strong: #a9b0b4;
+  --stage: #15191b;
+  --danger: #a81e1e;
+  --danger-bg: #fbeaea;
+  --success: #1c6b45;
+  --success-bg: #e6f3ec;
+
+  --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --gutter: clamp(20px, 4vw, 56px);
+  --container: 1400px;
+  --section: clamp(64px, 8vw, 120px);
+  --nav-height: 72px;
+  --radius: 4px;
+}

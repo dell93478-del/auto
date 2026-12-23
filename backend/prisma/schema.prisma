@@ -1,0 +1,261 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum OTPChannel {
+  EMAIL
+  PHONE
+}
+
+enum BookingType {
+  TEST_DRIVE
+  PURCHASE_RESERVATION
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Users {
+  id              String             @id @default(uuid())
+  name            String
+  email           String             @unique
+  phone           String             @unique
+  passwordHash    String
+  role            UserRole           @default(USER)
+  isEmailVerified Boolean            @default(false)
+  isPhoneVerified Boolean            @default(false)
+  avatarUrl       String?
+  city            String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  bookings         Bookings[]
+  favourites       Favourites[]
+  reviews          Reviews[]
+  payments         Payments[]
+  otpVerifications OTPVerifications[]
+
+  @@map("Users")
+}
+
+model Brands {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  country     String
+  logoUrl     String
+  description String?
+  cars        Cars[]
+
+  @@map("Brands")
+}
+
+model Categories {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  cars        Cars[]
+
+  @@map("Categories")
+}
+
+model Cars {
+  id             String           @id @default(uuid())
+  name           String
+  slug           String           @unique
+  brandId        String
+  categoryId     String
+  year           Int
+  price          Float
+  condition      String           @default("New")
+  tagline        String
+  description    String
+  mileage        String
+  fuelType       String
+  transmission   String
+  available      Boolean          @default(true)
+  featured       Boolean          @default(false)
+  rating         Float            @default(4.8)
+  reviewCount    Int              @default(0)
+  defaultColor   String           @default("#0E1117")
+  colors         Json
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  brand          Brands           @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  category       Categories       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  images         CarImages[]
+  models3D       CarModels3D[]
+  specifications Specifications?
+  bookings       Bookings[]
+  favourites     Favourites[]
+  reviews        Reviews[]
+
+  @@map("Cars")
+}
+
+model CarImages {
+  id        String  @id @default(uuid())
+  carId     String
+  url       String
+  altText   String?
+  angle     String  @default("exterior")
+  isPrimary Boolean @default(false)
+
+  car Cars @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@map("CarImages")
+}
+
+model CarModels3D {
+  id              String  @id @default(uuid())
+  carId           String
+  exteriorGlbUrl  String
+  interiorGlbUrl  String?
+  defaultLighting String  @default("studio-dark")
+  bodyStyle       String  @default("coupe")
+  hotspots        Json
+
+  car Cars @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@map("CarModels3D")
+}
+
+model Specifications {
+  id           String @id @default(uuid())
+  carId        String @unique
+  engine       String
+  horsepower   Int
+  torque       String
+  zeroToSixty  String
+  topSpeed     String
+  drivetrain   String
+  seating      Int
+  rangeOrMpg   String
+  lengthMm     Int?
+  weightKg     Int?
+
+  car Cars @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@map("Specifications")
+}
+
+model Accessories {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  category    String
+  price       Float
+  stock       Int      @default(10)
+  compatible  String
+  imageUrl    String
+  description String
+  rating      Float    @default(4.9)
+  createdAt   DateTime @default(now())
+
+  @@map("Accessories")
+}
+
+model Bookings {
+  id            String        @id @default(uuid())
+  userId        String
+  carId         String
+  bookingType   BookingType   @default(TEST_DRIVE)
+  status        BookingStatus @default(PENDING)
+  scheduledDate DateTime
+  showroomCity  String
+  selectedColor String?
+  notes         String?
+  totalAmount   Float
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  user     Users      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  car      Cars       @relation(fields: [carId], references: [id], onDelete: Cascade)
+  payments Payments[]
+
+  @@map("Bookings")
+}
+
+model Favourites {
+  id        String   @id @default(uuid())
+  userId    String
+  carId     String
+  createdAt DateTime @default(now())
+
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
+  car  Cars  @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, carId])
+  @@map("Favourites")
+}
+
+model Reviews {
+  id        String   @id @default(uuid())
+  userId    String
+  carId     String
+  rating    Int
+  title     String
+  comment   String
+  createdAt DateTime @default(now())
+
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade)
+  car  Cars  @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@map("Reviews")
+}
+
+model Payments {
+  id            String        @id @default(uuid())
+  userId        String
+  bookingId     String
+  amount        Float
+  currency      String        @default("USD")
+  method        String        @default("CARD")
+  status        PaymentStatus @default(PENDING)
+  transactionId String?       @unique
+  createdAt     DateTime      @default(now())
+
+  user    Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking Bookings @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("Payments")
+}
+
+model OTPVerifications {
+  id        String     @id @default(uuid())
+  userId    String?
+  target    String
+  channel   OTPChannel
+  codeHash  String
+  expiresAt DateTime
+  verified  Boolean    @default(false)
+  attempts  Int        @default(0)
+  createdAt DateTime   @default(now())
+
+  user Users? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("OTPVerifications")
+}
