@@ -134,7 +134,7 @@ export function StudioLights({ lowPower, brightness = 1 }) {
 
 // The floor mirror only sees layer 0. Parts that can't be seen in it (the cabin, lamp glass)
 // move to layer 1, which only the main camera draws. That saves drawing them twice.
-const NOT_REFLECTED = /interior|int[A-Z]|seat|fabric|binnana|numberplate|glass|window|carbottom/i;
+const NOT_REFLECTED = /interior|int[A-Z]|seat|fabric|binnana|numberplate|glass|window|carbottom|av_(leather|softPlastic|thread|seal|screen|castMetal|lens)/i;
 export function LeanReflection() {
   const { scene, camera, raycaster, invalidate } = useThree();
   useEffect(() => {

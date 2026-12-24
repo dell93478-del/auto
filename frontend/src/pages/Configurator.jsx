@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Power, Volume2, VolumeX } from 'lucide-react';
 import { useCars } from '../hooks/useCars';
 import { FALLBACK_CARS } from '../services/fallbackData';
-import { resolveModelUrl, standIn } from '../three/modelUrl';
+import { preloadModel, resolveModelUrl, standIn } from '../three/modelUrl';
 import { money } from '../config/site';
 import {
   CALIPERS, FRONT_LIGHTS, PAINT_FINISHES, REAR_LIGHTS, WHEEL_FINISHES,
@@ -18,7 +18,10 @@ import Loading from '../components/Loading';
 import PictureImage from '../components/PictureImage';
 import RevCounter from '../components/RevCounter';
 
-const CarViewer = lazy(() => import('../three/CarViewer'));
+// This page always needs the viewer, so it starts downloading straight away.
+const viewer = import('../three/CarViewer');
+viewer.catch(() => {}); // shown by the page's own error message
+const CarViewer = lazy(() => viewer);
 
 const STEPS = [
   { id: 'paint', label: 'Paint', view: 'hero' },
@@ -298,9 +301,14 @@ export default function Configurator() {
   const [params] = useSearchParams();
   const { cars, loading } = useCars();
   const fleet = cars.length ? cars : FALLBACK_CARS;
-  const car = fleet.find((c) => c.id === id || c.slug === id) || fleet[0];
+  const wanted = fleet.find((c) => c.id === id || c.slug === id);
+  const car = wanted || fleet[0];
+  const waiting = loading && (!cars.length || (id && !wanted));
+  useEffect(() => {
+    if (!waiting) preloadModel(car);
+  }, [car, waiting]);
 
-  if (loading && !cars.length) return <Loading label="Loading your car" />;
+  if (waiting) return <Loading label="Loading your car" />;
   if (!car) return null;
   // A different car starts a fresh build.
   return <Studio key={car.id} car={car} fleet={fleet} requested={params.get('color')} />;

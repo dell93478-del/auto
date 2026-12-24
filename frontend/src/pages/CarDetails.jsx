@@ -17,21 +17,25 @@ export default function CarDetails() {
   const { id } = useParams();
   const { favouriteIds, toggleFavourite } = useAuth();
   const { compareIds, toggleCompare } = useCart();
-  const [car, setCar] = useState(null);
+  const [car, setCar] = useState(() => carService.instantCar(id));
   const [color, setColor] = useState('');
   const [in3D, setIn3D] = useState(false);
   const pictures = useRendered(car);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!car);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const now = carService.instantCar(id);
+    setCar(now);
+    setColor(now?.defaultColor || '');
+    setLoading(!now);
     carService
       .getCarById(id)
       .then((data) => {
         if (!active) return;
         setCar(data);
-        setColor(data?.defaultColor || data?.colors?.[0]?.hex || '');
+        // Keep a color that was picked while waiting.
+        setColor((picked) => picked || data?.defaultColor || data?.colors?.[0]?.hex || '');
       })
       .finally(() => active && setLoading(false));
     return () => {

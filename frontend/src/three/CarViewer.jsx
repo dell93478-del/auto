@@ -7,6 +7,7 @@ import CameraControls, { EXTERIOR_CAMERA_PRESETS, INTERIOR_CAMERA_PRESETS } from
 import CarHotspots from './CarHotspots';
 import ExteriorViewer from './ExteriorViewer';
 import { StudioEffects } from './Effects';
+import Prepare from './Prepare';
 import SpeedGuard from './SpeedGuard';
 import { WebGLErrorBoundary, isIntegratedGPU, isWebGLAvailable, isSoftwareOrMobileGPU } from './WebGLErrorBoundary';
 import PictureImage from '../components/PictureImage';
@@ -98,6 +99,9 @@ export default function CarViewer({
   const initialProfile = useMemo(() => getVehicleProfile(modelUrl), [modelUrl]);
   const [profile, setProfile] = useState(initialProfile);
   const [modelBounds, setModelBounds] = useState(null);
+  // The car whose materials are prepared. Nothing is drawn before that, so the page never freezes.
+  const [preparedUrl, setPreparedUrl] = useState(null);
+  const ready = Boolean(modelBounds) && preparedUrl === modelUrl;
 
   const supportsInterior = Boolean(profile?.capabilities?.interior);
   const [viewMode, setViewMode] = useState(
@@ -376,7 +380,7 @@ export default function CarViewer({
           </div>
         )}
 
-        {!modelBounds && (
+        {!ready && (
           <div className="av-loading" role="status">
             <span className="spinner" />
             <span>Loading 3D view</span>
@@ -389,7 +393,7 @@ export default function CarViewer({
         >
           <Canvas
             className="av-canvas"
-            frameloop={engineOn || (autoRotate && viewMode !== 'interior' && !reducedMotion) ? 'always' : 'demand'}
+            frameloop={!ready ? 'never' : engineOn || (autoRotate && viewMode !== 'interior' && !reducedMotion) ? 'always' : 'demand'}
             shadows={!lowPower}
             dpr={Math.min(window.devicePixelRatio || 1, lowPower ? 1.3 : (lite && height === '100%' ? [0.75, 0.9, 1] : [0.9, 1.1, 1.3])[quality])}
             camera={{ position: [4.2, 1.55, 4.35], fov: 40, near: 0.04, far: 120 }}
@@ -401,6 +405,7 @@ export default function CarViewer({
               toneMappingExposure: 0.94
             }}
           >
+            <Prepare when={modelBounds && modelUrl} onReady={setPreparedUrl} />
             <SpeedGuard onSlow={() => setQuality((q) => Math.max(0, q - 1))} />
             <Suspense fallback={null}>
               {/* Its own boundary, so the car stays on screen while a new scene loads. */}

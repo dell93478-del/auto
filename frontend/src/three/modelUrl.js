@@ -6,6 +6,16 @@ export function resolveModelUrl(car) {
   return /\.(glb|gltf)$/i.test(trimmed) ? trimmed : null;
 }
 
+// Starts downloading a car at once, side by side with the 3D viewer's own code.
+const asked = new Set();
+export function preloadModel(car) {
+  const url = resolveModelUrl(car);
+  if (!url || asked.has(url)) return;
+  asked.add(url);
+  const link = Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', href: url, crossOrigin: 'anonymous' });
+  document.head.append(link);
+}
+
 // Said on the page when the 3D car isn't the exact one for sale.
 const STAND_INS = {
   'porsche-911.glb': 'The cabin shown is from the sportier 911 GT3 of the same generation.',

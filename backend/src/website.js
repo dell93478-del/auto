@@ -67,7 +67,7 @@ function website(dist = path.join(__dirname, '../../frontend/dist')) {
       const rel = path.relative(dist, name).replace(/\\/g, '/');
       // Files in assets/ get a new name whenever they change. The others keep theirs, so browsers check again.
       if (rel.startsWith('assets/')) res.set('Cache-Control', 'public, max-age=31536000, immutable');
-      else if (/^(images|places|fonts|draco)\//.test(rel)) res.set('Cache-Control', 'public, max-age=86400');
+      else if (/^(models|hdri|images|places|fonts|draco|sound)\//.test(rel)) res.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
       else res.set('Cache-Control', 'no-cache');
     }
   }));

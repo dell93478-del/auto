@@ -1,8 +1,8 @@
 import api from './api';
 import { FALLBACK_CARS, FALLBACK_META } from './fallbackData';
 
-function filterFallbackCars(params = {}) {
-  let items = [...FALLBACK_CARS];
+function filterCars(cars, params = {}) {
+  let items = [...cars];
   if (params.featured === true || params.featured === "true") items = items.filter(c => c.featured);
   if (params.available === true || params.available === "true") items = items.filter(c => c.available);
   if (params.search) {
@@ -25,13 +25,39 @@ function filterFallbackCars(params = {}) {
   return items;
 }
 
+// The server's last answer is kept in the browser, so the next visit can show cars without waiting.
+const KEPT = 'autoverse_cars';
+const plain = (params) => !Object.values(params).some(Boolean);
+
+function keptCars() {
+  try {
+    const cars = JSON.parse(localStorage.getItem(KEPT));
+    return Array.isArray(cars) && cars.length ? cars : null;
+  } catch {
+    return null;
+  }
+}
+
+function keep(cars) {
+  try {
+    if (cars.length) localStorage.setItem(KEPT, JSON.stringify(cars));
+  } catch {
+    // Storage is full or blocked: the site works without it.
+  }
+}
+
 export const carService = {
+  // What can be shown right now, before the server has answered.
+  instantCars: (params = {}) => filterCars(keptCars() || FALLBACK_CARS, params),
+  instantCar: (idOrSlug) => (keptCars() || FALLBACK_CARS).find((c) => c.id === idOrSlug || c.slug === idOrSlug) || null,
+  instantMeta: () => FALLBACK_META,
   async getCars(params = {}) {
     try {
       const { data } = await api.get('/cars', { params });
+      if (plain(params)) keep(data.data);
       return data.data;
     } catch {
-      return filterFallbackCars(params);
+      return filterCars(FALLBACK_CARS, params);
     }
   },
   async getCarById(idOrSlug) {
