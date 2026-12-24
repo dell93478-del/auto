@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import ExhaustFlames from './ExhaustFlames';
 
 function gradient(draw, w = 128, h = 128) {
   const canvas = document.createElement('canvas');
@@ -58,8 +59,6 @@ export default function CarLamps({ lamps, front, rear, on, dark, engine }) {
     [glow]
   );
   const smoke = useRef([]);
-  const flames = useRef([]);
-  const flash = useRef(0);
   const puffs = useMemo(() => Array.from({ length: PUFFS }, () => ({ age: 9, life: 1, x: 0, y: 0, z: 0, vx: 0, vz: 0, size: 0.2, strength: 0 })), []);
   const due = useRef(0);
   const look = useMemo(() => new THREE.Vector3(), []);
@@ -93,6 +92,7 @@ export default function CarLamps({ lamps, front, rear, on, dark, engine }) {
         Object.assign(p, { age: 0, life: 0.9 + Math.random() * 0.7, x, y, z, vx: (Math.random() - 0.5) * 0.25, vz: -(0.5 + 1.6 * live.throttle), size: 0.12, strength: 0.4 + 0.25 * live.throttle });
       }
     }
+    if (puffs.some((p) => p.age < p.life + 0.1)) invalidate(); // let the last smoke clear after the engine stops
     puffs.forEach((p, i) => {
       const sprite = smoke.current[i];
       if (!sprite) return;
@@ -107,17 +107,6 @@ export default function CarLamps({ lamps, front, rear, on, dark, engine }) {
       sprite.position.set(p.x, p.y, p.z);
       sprite.scale.setScalar(p.size + t * 1.15);
       sprite.material.opacity = p.strength * Math.min(1, t * 8) * (1 - t);
-    });
-
-    // Fuel burning off in the pipes, in time with the pops you hear.
-    if (live.pop > 0.75) flash.current = 1;
-    live.pop = 0;
-    flash.current *= Math.exp(-dt * 26);
-    flames.current.forEach((f) => {
-      if (!f) return;
-      f.visible = burning && flash.current > 0.06;
-      f.material.opacity = flash.current;
-      f.scale.setScalar(0.22 + 0.3 * flash.current);
     });
   });
 
@@ -140,11 +129,7 @@ export default function CarLamps({ lamps, front, rear, on, dark, engine }) {
           <spriteMaterial map={haze} color="#eef2f4" transparent depthWrite={false} opacity={0} />
         </sprite>
       ))}
-      {engine && pipes.map((p, i) => (
-        <sprite key={i} ref={(el) => { flames.current[i] = el; }} position={[p[0], p[1], p[2] - 0.06]} visible={false}>
-          <spriteMaterial map={glow} color="#ff8a2a" blending={THREE.AdditiveBlending} transparent depthWrite={false} toneMapped={false} />
-        </sprite>
-      ))}
+      {engine && <ExhaustFlames pipes={pipes} engine={engine} glow={glow} />}
     </group>
   );
 }

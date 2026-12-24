@@ -359,7 +359,7 @@ Object.assign(VEHICLE_MODEL_PROFILES, {
   }),
   '/models/cars/chevrolet-camaro.glb': prepared({
     label: 'Chevrolet Camaro SS', title: "Chevrolet Camaro SS 2016", by: "David_Holiday", id: '52a8e833445142eebd6e0cae8b72cfc6',
-    front: [0.7, 0.7, 2.08], rear: [0.53, 0.96, -2.2], rearLens: 'av_redLens.rear', pipes: [[0.55, 0.3, -2.35]],
+    front: [0.7, 0.7, 2.08], rear: [0.53, 0.96, -2.2], rearLens: 'av_redLens.rear', pipes: [[0.6, 0.37, -2.22]],
     roof: { above: 1.28, back: -1.3, front: 0.4 }, caliper: false
   })
 });

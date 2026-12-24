@@ -95,3 +95,4 @@ Cut from recordings on Wikimedia Commons, **CC BY 3.0: the credits in the site f
 | `mercedes.mp3` | Mercedes-AMG E 53 (W213) | FiExhaust | Mercedes E-Class |
 | `cadillac.mp3` | Cadillac CTS-V (2005) | Whiep | Cadillac Escalade and supercharged V8 swap |
 | `huracan.mp3` | Lamborghini Huracan Performante | Auto-chippen.nl (chiptuning) | V10 swap |
+| `aventador.mp3` | Lamborghini Aventador SV | Chester Ng | V12 swap |

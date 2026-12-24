@@ -90,5 +90,19 @@ export const RECORDINGS = {
     rpm: [1150, 8300],
     climb: 1.3,
     fallRate: 1.3
+  },
+  v12: {
+    file: '/sound/cars/aventador.mp3',
+    car: 'Lamborghini Aventador SV',
+    author: 'Chester Ng',
+    source: 'https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SV_-_engine_and_exhaust_sound_(YouTube_rhVwG9PpGgQ).opus',
+    start: [0.25, 3.97],
+    idle: [4.22, 9.6225],
+    rev: [10.0225, 11.0885],
+    hold: [10.3325, 11.0885],
+    fall: [11.4885, 12.4885],
+    rpm: [1100, 8500],
+    climb: 1.7,
+    fallRate: 1.7
   }
 };
