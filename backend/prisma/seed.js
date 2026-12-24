@@ -459,7 +459,7 @@ async function createSeedUsers() {
 
 // Safe to run at every start: it only adds what's missing and never overwrites the owner's changes.
 async function seedWithPrisma(prisma) {
-  if (isDev() || !(await prisma.users.findFirst({ where: { role: 'ADMIN' } }))) {
+  if (process.env.SKIP_OWNER !== 'true' && (isDev() || !(await prisma.users.findFirst({ where: { role: 'ADMIN' } })))) {
     for (const u of await createSeedUsers()) await prisma.users.upsert({ where: { email: u.email }, update: {}, create: u });
   }
   for (const b of brandsSeed) {
@@ -492,7 +492,7 @@ if (require.main === module) {
   const prisma = new PrismaClient();
   seedWithPrisma(prisma)
     .then(() => {
-      console.log('Cars and owner account are in the database.');
+      console.log(process.env.SKIP_OWNER === 'true' ? 'Cars are in the database.' : 'Cars and owner account are in the database.');
       return prisma.$disconnect();
     })
     .catch((err) => {
