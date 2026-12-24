@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const { isDev } = require('../src/config/security');
 
+const moreCars = require('../../frontend/src/config/more-cars.json');
+
 const brandsSeed = [
   { id: 'brand-bmw', name: 'BMW', slug: 'bmw', country: 'Germany', logoUrl: '/images/brands/bmw.svg', description: 'Bavarian precision engineering and M performance luxury.' },
   { id: 'brand-porsche', name: 'Porsche', slug: 'porsche', country: 'Germany', logoUrl: '/images/brands/porsche.svg', description: 'Iconic Stuttgart rear-engined sports cars and GT coupes.' },
@@ -354,6 +356,10 @@ const carsSeed = [
     }
   }
 ];
+
+// These are shared with the website, which shows them when the server is offline.
+brandsSeed.push(...moreCars.brands);
+carsSeed.push(...moreCars.cars);
 
 const accessoriesSeed = [
   {

@@ -16,8 +16,8 @@ COPY backend/prisma ./prisma
 # Development packages stay in: the prisma command updates the database at each deploy.
 RUN npm ci && npx prisma generate
 COPY backend/src ./src
-# The API reads the business details from the website's folder.
-COPY frontend/src/config/business.json /app/frontend/src/config/business.json
+# The API shares the business details and some cars with the website.
+COPY frontend/src/config/*.json /app/frontend/src/config/
 COPY --from=website /app/frontend/dist /app/frontend/dist
 ENV NODE_ENV=production PORT=5000
 USER node

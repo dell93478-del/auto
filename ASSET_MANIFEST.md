@@ -13,7 +13,22 @@
 
 **Rendered pictures** (switched off; see `frontend/src/config/renders.js`) were made from these same models by `D:\Downloads\AUTOVERSE-render`, so the same licenses apply to them. The Mercedes-Benz pictures use "Mercedes E Class W212" by Peter_D (better_peter), CC-BY-4.0, from https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04 (downloaded from Objaverse on Hugging Face). **The BMW model is non-commercial (NC): replace it before using the site for business.**
 
-All 6 GLB models are loaded via `useGLTF` with local Draco decompression from `/draco/` (`frontend/public/draco/`) and normalized at runtime via Three.js `Box3` floor-snapping (`min.y === 0`).
+### Pre-owned cars added December 2026
+
+These come from `asset-library/` (kept off GitHub). Parts were renamed, hidden geometry and number plates removed, and the files compressed. The matching pictures in `/images/cars/` were rendered from the same models, so they need the same credit.
+
+| File in `/models/cars/` | Model | Author | License | Source |
+| :--- | :--- | :--- | :--- | :--- |
+| `mclaren-720s.glb` | Mclaren 720s | Andrew Deltoro | CC-BY-4.0 | https://sketchfab.com/3d-models/ac20678eb5fc451a98de7ae6b42e66c7 |
+| `lamborghini-aventador.glb` | Lamborghini Aventador SVJ SDC ( FREE ) | SDC PERFORMANCE™️ | CC-BY-4.0 | https://sketchfab.com/3d-models/784e4656aca649cca55d6b18740a19b2 |
+| `porsche-taycan.glb` | 2019 porsche taycan | David_Holiday | CC-BY-4.0 | https://sketchfab.com/3d-models/010308f940c342ae919abc776dac13e9 |
+| `land-rover-defender.glb` | 2021 Land Rover Defender 110 | David_Holiday | CC-BY-4.0 | https://sketchfab.com/3d-models/26f042fcf1594890a529bfb41f0fae0d |
+| `bmw-x5-m.glb` | 2020 BMW X5 M Competition | David_Holiday | CC-BY-4.0 | https://sketchfab.com/3d-models/9b211d525797457e988c903f67d0b753 |
+| `chevrolet-camaro.glb` | Chevrolet Camaro SS 2016 | David_Holiday | CC-BY-4.0 | https://sketchfab.com/3d-models/52a8e833445142eebd6e0cae8b72cfc6 |
+
+All are listed as CC BY 4.0, which allows business use with credit. Some part names suggest that a few may have started as models from video games, so confirm the uploader's rights before launch, or replace them.
+
+All 12 GLB models are loaded via `useGLTF` with local Draco decompression from `/draco/` (`frontend/public/draco/`) and normalized at runtime via Three.js `Box3` floor-snapping (`min.y === 0`).
 
 ---
 

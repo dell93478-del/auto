@@ -1,0 +1,644 @@
+{
+  "brands": [
+    {
+      "id": "brand-mclaren",
+      "name": "McLaren",
+      "slug": "mclaren",
+      "country": "United Kingdom",
+      "logoUrl": "/images/brands/mclaren.svg",
+      "description": "Lightweight mid-engined supercars built in Woking."
+    },
+    {
+      "id": "brand-lamborghini",
+      "name": "Lamborghini",
+      "slug": "lamborghini",
+      "country": "Italy",
+      "logoUrl": "/images/brands/lamborghini.svg",
+      "description": "Dramatic V10 and V12 supercars from Sant’Agata Bolognese."
+    },
+    {
+      "id": "brand-land-rover",
+      "name": "Land Rover",
+      "slug": "land-rover",
+      "country": "United Kingdom",
+      "logoUrl": "/images/brands/land-rover.svg",
+      "description": "Go-anywhere luxury four-wheel drives."
+    },
+    {
+      "id": "brand-chevrolet",
+      "name": "Chevrolet",
+      "slug": "chevrolet",
+      "country": "United States",
+      "logoUrl": "/images/brands/chevrolet.svg",
+      "description": "American muscle cars and performance coupes."
+    }
+  ],
+  "cars": [
+    {
+      "id": "car-mclaren-720s",
+      "name": "McLaren 720S",
+      "slug": "mclaren-720s",
+      "brandId": "brand-mclaren",
+      "categoryId": "cat-sports",
+      "year": 2019,
+      "price": 239000,
+      "condition": "Used",
+      "tagline": "A carbon tub, 710 hp and almost nothing in the way.",
+      "description": "A mid-engined supercar built around a carbon-fiber tub, with a twin-turbo V8 behind the seats and doors that lift up and out of the way.",
+      "mileage": "8,700 mi",
+      "fuelType": "Petrol V8",
+      "transmission": "7-Speed SSG",
+      "available": true,
+      "featured": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "defaultColor": "#FF7A1A",
+      "colors": [
+        {
+          "name": "Papaya Orange",
+          "hex": "#FF7A1A",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Onyx Black",
+          "hex": "#101216",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Silica White",
+          "hex": "#E9ECEE",
+          "finish": "Pearl"
+        },
+        {
+          "name": "Vermillion Red",
+          "hex": "#C2261D",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Aurora Blue",
+          "hex": "#17479E",
+          "finish": "Metallic"
+        }
+      ],
+      "images": [
+        {
+          "id": "img-mclaren-720s-1",
+          "url": "/images/cars/mclaren-720s.jpg",
+          "altText": "McLaren 720S exterior",
+          "angle": "exterior",
+          "isPrimary": true
+        }
+      ],
+      "models3D": [
+        {
+          "id": "m3d-mclaren-720s",
+          "exteriorGlbUrl": "/models/cars/mclaren-720s.glb",
+          "interiorGlbUrl": null,
+          "defaultLighting": "studio-dark",
+          "bodyStyle": "coupe",
+          "hotspots": [
+            {
+              "id": "hs-mclaren-720s-wheel",
+              "label": "Forged alloy wheel",
+              "target": "wheel-fl",
+              "position": [
+                0.97,
+                0.35,
+                1.2
+              ],
+              "detail": "Lightweight forged wheels over large ventilated brakes."
+            },
+            {
+              "id": "hs-mclaren-720s-lamp",
+              "label": "LED headlight",
+              "target": "headlight",
+              "position": [
+                0.73,
+                0.63,
+                1.75
+              ],
+              "detail": "Slim LED lamps set inside the air intake."
+            }
+          ]
+        }
+      ],
+      "specifications": {
+        "engine": "4.0L Twin-Turbo V8",
+        "horsepower": 710,
+        "torque": "770 Nm",
+        "zeroToSixty": "2.8 sec",
+        "topSpeed": "341 km/h",
+        "drivetrain": "RWD",
+        "seating": 2,
+        "rangeOrMpg": "12.2 L/100km",
+        "lengthMm": 4543,
+        "weightKg": 1419
+      }
+    },
+    {
+      "id": "car-lamborghini-aventador",
+      "name": "Lamborghini Aventador SVJ",
+      "slug": "lamborghini-aventador-svj",
+      "brandId": "brand-lamborghini",
+      "categoryId": "cat-sports",
+      "year": 2020,
+      "price": 689000,
+      "condition": "Used",
+      "tagline": "A naturally aspirated V12 that revs past 8,500 rpm.",
+      "description": "The track-focused Aventador, with all-wheel drive, rear-wheel steering, active aerodynamics and one of the last big V12 engines without turbos.",
+      "mileage": "3,200 mi",
+      "fuelType": "Petrol V12",
+      "transmission": "7-Speed ISR",
+      "available": true,
+      "featured": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "defaultColor": "#5E9E2F",
+      "colors": [
+        {
+          "name": "Verde Mantis",
+          "hex": "#5E9E2F",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Arancio Atlas",
+          "hex": "#E8590C",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Giallo Orion",
+          "hex": "#F2B705",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Nero Aldebaran",
+          "hex": "#0E0F11",
+          "finish": "Gloss"
+        },
+        {
+          "name": "Bianco Monocerus",
+          "hex": "#EEF0F1",
+          "finish": "Solid"
+        }
+      ],
+      "images": [
+        {
+          "id": "img-lamborghini-aventador-1",
+          "url": "/images/cars/lamborghini-aventador.jpg",
+          "altText": "Lamborghini Aventador SVJ exterior",
+          "angle": "exterior",
+          "isPrimary": true
+        }
+      ],
+      "models3D": [
+        {
+          "id": "m3d-lamborghini-aventador",
+          "exteriorGlbUrl": "/models/cars/lamborghini-aventador.glb",
+          "interiorGlbUrl": null,
+          "defaultLighting": "studio-dark",
+          "bodyStyle": "coupe",
+          "hotspots": [
+            {
+              "id": "hs-lamborghini-aventador-wheel",
+              "label": "Center-lock wheel",
+              "target": "wheel-fl",
+              "position": [
+                1.04,
+                0.36,
+                1.42
+              ],
+              "detail": "Forged wheels held on by a single central nut."
+            },
+            {
+              "id": "hs-lamborghini-aventador-lamp",
+              "label": "LED headlight",
+              "target": "headlight",
+              "position": [
+                0.74,
+                0.54,
+                1.95
+              ],
+              "detail": "Y-shaped LED running lights."
+            }
+          ]
+        }
+      ],
+      "specifications": {
+        "engine": "6.5L V12",
+        "horsepower": 759,
+        "torque": "720 Nm",
+        "zeroToSixty": "2.8 sec",
+        "topSpeed": "350 km/h",
+        "drivetrain": "AWD",
+        "seating": 2,
+        "rangeOrMpg": "17.9 L/100km",
+        "lengthMm": 4943,
+        "weightKg": 1525
+      }
+    },
+    {
+      "id": "car-porsche-taycan",
+      "name": "Porsche Taycan Turbo",
+      "slug": "porsche-taycan-turbo",
+      "brandId": "brand-porsche",
+      "categoryId": "cat-electric",
+      "year": 2020,
+      "price": 89900,
+      "condition": "Used",
+      "tagline": "Electric, but every bit a Porsche.",
+      "description": "A four-door electric sports sedan with a motor on each axle, a two-speed rear gearbox and 800-volt fast charging.",
+      "mileage": "14,200 mi",
+      "fuelType": "Electric",
+      "transmission": "2-Speed Automatic",
+      "available": true,
+      "featured": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "defaultColor": "#DDE3EA",
+      "colors": [
+        {
+          "name": "Ice Grey",
+          "hex": "#DDE3EA",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Gentian Blue",
+          "hex": "#1E3A8A",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Jet Black",
+          "hex": "#101216",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Carmine Red",
+          "hex": "#B3122A",
+          "finish": "Gloss"
+        },
+        {
+          "name": "Mamba Green",
+          "hex": "#2F7D3B",
+          "finish": "Metallic"
+        }
+      ],
+      "images": [
+        {
+          "id": "img-porsche-taycan-1",
+          "url": "/images/cars/porsche-taycan.jpg",
+          "altText": "Porsche Taycan Turbo exterior",
+          "angle": "exterior",
+          "isPrimary": true
+        }
+      ],
+      "models3D": [
+        {
+          "id": "m3d-porsche-taycan",
+          "exteriorGlbUrl": "/models/cars/porsche-taycan.glb",
+          "interiorGlbUrl": null,
+          "defaultLighting": "studio-dark",
+          "bodyStyle": "sedan",
+          "hotspots": [
+            {
+              "id": "hs-porsche-taycan-wheel",
+              "label": "Turbo aero wheel",
+              "target": "wheel-fl",
+              "position": [
+                0.98,
+                0.36,
+                1.45
+              ],
+              "detail": "Designed to cut drag, over tungsten-coated brakes."
+            },
+            {
+              "id": "hs-porsche-taycan-lamp",
+              "label": "Four-point headlight",
+              "target": "headlight",
+              "position": [
+                0.75,
+                0.73,
+                2.05
+              ],
+              "detail": "Porsche’s four-point LED light signature."
+            }
+          ]
+        }
+      ],
+      "specifications": {
+        "engine": "Dual-Motor Electric",
+        "horsepower": 670,
+        "torque": "850 Nm",
+        "zeroToSixty": "3.0 sec",
+        "topSpeed": "260 km/h",
+        "drivetrain": "AWD",
+        "seating": 4,
+        "rangeOrMpg": "201 mi range",
+        "lengthMm": 4963,
+        "weightKg": 2305
+      }
+    },
+    {
+      "id": "car-land-rover-defender",
+      "name": "Land Rover Defender 110",
+      "slug": "land-rover-defender-110",
+      "brandId": "brand-land-rover",
+      "categoryId": "cat-suv",
+      "year": 2021,
+      "price": 64500,
+      "condition": "Used",
+      "tagline": "Built for the mountain, comfortable on the school run.",
+      "description": "A five-door four-wheel drive with adjustable air suspension, serious off-road ability and a spare wheel on the back door.",
+      "mileage": "19,800 mi",
+      "fuelType": "Petrol Inline-6",
+      "transmission": "8-Speed Automatic",
+      "available": true,
+      "featured": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "defaultColor": "#5B6B55",
+      "colors": [
+        {
+          "name": "Pangea Green",
+          "hex": "#5B6B55",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Fuji White",
+          "hex": "#ECEEEE",
+          "finish": "Solid"
+        },
+        {
+          "name": "Santorini Black",
+          "hex": "#121315",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Gondwana Stone",
+          "hex": "#8F8778",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Tasman Blue",
+          "hex": "#4F6A80",
+          "finish": "Metallic"
+        }
+      ],
+      "images": [
+        {
+          "id": "img-land-rover-defender-1",
+          "url": "/images/cars/land-rover-defender.jpg",
+          "altText": "Land Rover Defender 110 exterior",
+          "angle": "exterior",
+          "isPrimary": true
+        }
+      ],
+      "models3D": [
+        {
+          "id": "m3d-land-rover-defender",
+          "exteriorGlbUrl": "/models/cars/land-rover-defender.glb",
+          "interiorGlbUrl": null,
+          "defaultLighting": "studio-dark",
+          "bodyStyle": "suv",
+          "hotspots": [
+            {
+              "id": "hs-land-rover-defender-wheel",
+              "label": "Five-spoke wheel",
+              "target": "wheel-fl",
+              "position": [
+                1.0,
+                0.42,
+                1.5
+              ],
+              "detail": "Large wheels with all-terrain tires."
+            },
+            {
+              "id": "hs-land-rover-defender-lamp",
+              "label": "Round LED headlight",
+              "target": "headlight",
+              "position": [
+                0.7,
+                1.0,
+                2.25
+              ],
+              "detail": "A modern take on the classic Defender face."
+            }
+          ]
+        }
+      ],
+      "specifications": {
+        "engine": "3.0L Turbo Inline-6",
+        "horsepower": 395,
+        "torque": "550 Nm",
+        "zeroToSixty": "5.8 sec",
+        "topSpeed": "208 km/h",
+        "drivetrain": "AWD",
+        "seating": 5,
+        "rangeOrMpg": "11.4 L/100km",
+        "lengthMm": 5018,
+        "weightKg": 2261
+      }
+    },
+    {
+      "id": "car-bmw-x5-m",
+      "name": "BMW X5 M Competition",
+      "slug": "bmw-x5-m-competition",
+      "brandId": "brand-bmw",
+      "categoryId": "cat-suv",
+      "year": 2020,
+      "price": 78900,
+      "condition": "Used",
+      "tagline": "Family-sized, with the engine from an M5.",
+      "description": "A five-seat SUV with BMW’s twin-turbo V8, all-wheel drive and M sport suspension. Quick, roomy and easy to live with.",
+      "mileage": "31,400 mi",
+      "fuelType": "Petrol V8",
+      "transmission": "8-Speed M Steptronic",
+      "available": true,
+      "featured": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "defaultColor": "#1D4ED8",
+      "colors": [
+        {
+          "name": "Marina Bay Blue",
+          "hex": "#1D4ED8",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Black Sapphire",
+          "hex": "#11141B",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Mineral White",
+          "hex": "#E5E7EB",
+          "finish": "Pearl"
+        },
+        {
+          "name": "Toronto Red",
+          "hex": "#8E1B22",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Donington Grey",
+          "hex": "#4B5563",
+          "finish": "Metallic"
+        }
+      ],
+      "images": [
+        {
+          "id": "img-bmw-x5-m-1",
+          "url": "/images/cars/bmw-x5-m.jpg",
+          "altText": "BMW X5 M Competition exterior",
+          "angle": "exterior",
+          "isPrimary": true
+        }
+      ],
+      "models3D": [
+        {
+          "id": "m3d-bmw-x5-m",
+          "exteriorGlbUrl": "/models/cars/bmw-x5-m.glb",
+          "interiorGlbUrl": null,
+          "defaultLighting": "studio-dark",
+          "bodyStyle": "suv",
+          "hotspots": [
+            {
+              "id": "hs-bmw-x5-m-wheel",
+              "label": "Star-spoke M wheel",
+              "target": "wheel-fl",
+              "position": [
+                1.03,
+                0.4,
+                1.6
+              ],
+              "detail": "Black forged wheels with M compound brakes."
+            },
+            {
+              "id": "hs-bmw-x5-m-lamp",
+              "label": "Laser headlight",
+              "target": "headlight",
+              "position": [
+                0.76,
+                0.86,
+                2.2
+              ],
+              "detail": "Adaptive headlights with blue laser accents."
+            }
+          ]
+        }
+      ],
+      "specifications": {
+        "engine": "4.4L TwinPower Turbo V8",
+        "horsepower": 617,
+        "torque": "750 Nm",
+        "zeroToSixty": "3.7 sec",
+        "topSpeed": "290 km/h",
+        "drivetrain": "M xDrive AWD",
+        "seating": 5,
+        "rangeOrMpg": "13.0 L/100km",
+        "lengthMm": 4938,
+        "weightKg": 2310
+      }
+    },
+    {
+      "id": "car-chevrolet-camaro",
+      "name": "Chevrolet Camaro SS",
+      "slug": "chevrolet-camaro-ss",
+      "brandId": "brand-chevrolet",
+      "categoryId": "cat-sports",
+      "year": 2016,
+      "price": 29900,
+      "condition": "Used",
+      "tagline": "A big V8, rear-wheel drive and a price to match real life.",
+      "description": "The classic American muscle car, with a 6.2-liter V8 borrowed from the Corvette. The most affordable car in the showroom.",
+      "mileage": "38,600 mi",
+      "fuelType": "Petrol V8",
+      "transmission": "8-Speed Automatic",
+      "available": true,
+      "featured": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "defaultColor": "#F2B705",
+      "colors": [
+        {
+          "name": "Bright Yellow",
+          "hex": "#F2B705",
+          "finish": "Metallic"
+        },
+        {
+          "name": "Red Hot",
+          "hex": "#C8102E",
+          "finish": "Gloss"
+        },
+        {
+          "name": "Black",
+          "hex": "#101113",
+          "finish": "Gloss"
+        },
+        {
+          "name": "Summit White",
+          "hex": "#EEF0F1",
+          "finish": "Solid"
+        },
+        {
+          "name": "Hyper Blue",
+          "hex": "#1C4DA1",
+          "finish": "Metallic"
+        }
+      ],
+      "images": [
+        {
+          "id": "img-chevrolet-camaro-1",
+          "url": "/images/cars/chevrolet-camaro.jpg",
+          "altText": "Chevrolet Camaro SS exterior",
+          "angle": "exterior",
+          "isPrimary": true
+        }
+      ],
+      "models3D": [
+        {
+          "id": "m3d-chevrolet-camaro",
+          "exteriorGlbUrl": "/models/cars/chevrolet-camaro.glb",
+          "interiorGlbUrl": null,
+          "defaultLighting": "studio-dark",
+          "bodyStyle": "coupe",
+          "hotspots": [
+            {
+              "id": "hs-chevrolet-camaro-wheel",
+              "label": "20-inch alloy wheel",
+              "target": "wheel-fl",
+              "position": [
+                0.98,
+                0.36,
+                1.55
+              ],
+              "detail": "Dark five-spoke wheels over Brembo brakes."
+            },
+            {
+              "id": "hs-chevrolet-camaro-lamp",
+              "label": "LED headlight",
+              "target": "headlight",
+              "position": [
+                0.7,
+                0.7,
+                2.15
+              ],
+              "detail": "Narrow lamps with a bright LED signature."
+            }
+          ]
+        }
+      ],
+      "specifications": {
+        "engine": "6.2L V8",
+        "horsepower": 455,
+        "torque": "617 Nm",
+        "zeroToSixty": "4.0 sec",
+        "topSpeed": "266 km/h",
+        "drivetrain": "RWD",
+        "seating": 4,
+        "rangeOrMpg": "11.8 L/100km",
+        "lengthMm": 4784,
+        "weightKg": 1690
+      }
+    }
+  ]
+}

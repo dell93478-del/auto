@@ -35,7 +35,7 @@ const email = 'customer@example.test';
 const { business } = require('../src/config/business.js');
 
 const cars = await guest('GET', '/cars');
-assert.equal(cars.length, 6);
+assert.equal(cars.length, 12);
 step('cars come from the database');
 
 const joined = await guest('POST', '/auth/register', { name: 'Test Customer', email, phone: '+15550100200', password: 'first-password' }, 201);
@@ -50,6 +50,9 @@ const booking = { carId: cars[0].id, scheduledDate: new Date(Date.now() + 7 * 86
 await guest('POST', '/bookings', booking, 401);
 const made = await customer('POST', '/bookings', booking, 201);
 await customer('POST', '/bookings', booking, 409);
+const rush = { ...booking, scheduledDate: new Date(Date.now() + 8 * 86400000).toISOString() };
+const tries = await Promise.allSettled([1, 2, 3, 4].map(() => customer('POST', '/bookings', rush, 201)));
+assert.equal(tries.filter((t) => t.status === 'fulfilled').length, 1, 'only one of four bookings at the same moment may win');
 await mailTo('owner@test.local', /New test drive/);
 step('book a test drive, and the owner gets an email');
 
@@ -58,7 +61,7 @@ const owner = as((await guest('POST', '/auth/login', { email: process.env.ADMIN_
 assert.ok((await owner('GET', '/admin/bookings')).some((b) => b.id === made.id));
 await owner('PATCH', `/admin/bookings/${made.id}`, { status: 'CONFIRMED' });
 await mailTo(email, /is.confirmed/i);
-assert.equal((await customer('GET', '/bookings/my'))[0].status, 'CONFIRMED');
+assert.equal((await customer('GET', '/bookings/my')).find((b) => b.id === made.id).status, 'CONFIRMED');
 step('the owner confirms it, and the customer gets an email');
 
 await customer('POST', '/favourites/toggle', { carId: cars[1].id }, 201);
@@ -78,6 +81,14 @@ customer = as((await guest('POST', '/auth/login', { email, password: 'second-pas
 await customer('DELETE', '/users/me', { password: 'second-password' });
 await guest('POST', '/auth/login', { email, password: 'second-password' }, 401);
 step('reset the password, then delete the account');
+
+let refused = 0;
+for (let i = 0; i < 12; i += 1) {
+  const res = await fetch(`http://127.0.0.1:${server.address().port}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'guess' }) });
+  if (res.status === 429) refused += 1;
+}
+assert.ok(refused >= 2, 'password guessing must be stopped');
+step('stop password guessing');
 
 console.log('Everything works.');
 process.exit(0);

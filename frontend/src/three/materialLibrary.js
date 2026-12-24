@@ -323,7 +323,9 @@ export function createPaint(source, roofArea) {
 }
 
 export function createSurface(source, modelUrl) {
-  const spec = SURFACES[PARTS[fileName(modelUrl)]?.[source.name]];
+  // Newer models name each part after its surface, like "av_chrome" or "av_lens.front".
+  const own = source.name.startsWith('av_') ? source.name.slice(3).split('.')[0] : null;
+  const spec = SURFACES[own || PARTS[fileName(modelUrl)]?.[source.name]];
   if (!spec) return source.clone();
 
   const Material = spec.clearcoat ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;

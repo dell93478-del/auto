@@ -20,7 +20,7 @@ const FAQS = [
   },
   {
     q: 'Which cars can I see in 3D?',
-    a: 'All of them, and you can look inside every one. The Aston Martin is shown as a DB11 coupe, and the Mercedes-Benz as an earlier E-Class sedan.'
+    a: 'All of them. You can also look inside six: the BMW M5, Porsche 911, Mercedes-Benz, Audi, Aston Martin and Cadillac. The Aston Martin is shown as a DB11 coupe, and the Mercedes-Benz as an earlier E-Class sedan.'
   },
   {
     q: 'Can I hear the engine?',

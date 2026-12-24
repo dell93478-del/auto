@@ -25,7 +25,8 @@ async function createBooking({ user, carId, bookingType = 'TEST_DRIVE', schedule
   const taken = usePrisma
     ? await prisma.bookings.findFirst({ where: { ...slot, scheduledDate: when, status: { in: OPEN } } })
     : memoryStore.bookings.find((b) => b.carId === car.id && b.showroomCity === showroomCity && new Date(b.scheduledDate).getTime() === when.getTime() && OPEN.includes(b.status));
-  if (taken) throw fail('That car is already booked at that time. Choose another time.', 409);
+  const busy = () => fail('That car is already booked at that time. Choose another time.', 409);
+  if (taken) throw busy();
 
   const data = {
     ...slot,
@@ -39,7 +40,9 @@ async function createBooking({ user, carId, bookingType = 'TEST_DRIVE', schedule
   };
   let booking;
   if (usePrisma) {
-    booking = await prisma.bookings.create({ data, include: { car: CAR } });
+    booking = await prisma.bookings.create({ data, include: { car: CAR } }).catch((err) => {
+      throw err.code === 'P2002' ? busy() : err; // someone else took it a moment ago
+    });
   } else {
     booking = { id: crypto.randomUUID(), ...data, scheduledDate: when.toISOString(), createdAt: new Date().toISOString() };
     memoryStore.bookings.unshift(booking);

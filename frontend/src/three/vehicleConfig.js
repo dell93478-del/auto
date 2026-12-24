@@ -303,6 +303,67 @@ export const VEHICLE_MODEL_PROFILES = {
   }
 };
 
+// Cars whose parts were all given the same names when they were prepared for the site.
+const prepared = ({ label, by, title, id, front, rear, rearLens, pipes, roof, caliper = true }) => ({
+  label,
+  attribution: { title, author: by, license: 'CC-BY-4.0', source: `https://sketchfab.com/3d-models/${id}` },
+  lamps: {
+    front: { glow: ['av_lampWhite.front'], lens: ['av_lens.front'], at: [front] },
+    rear: { lens: [rearLens], at: [rear] },
+    pipes
+  },
+  roof,
+  paintMaterials: ['paint'],
+  wheelRimMaterials: ['rim'],
+  brakeRotorMaterials: ['av_brakeDisc'],
+  caliperMaterials: caliper ? ['av_caliper'] : [],
+  headlightEmitMaterials: ['av_lampWhite.front'],
+  headlightGlassMaterials: ['av_lens.front'],
+  taillightMaterials: [rearLens],
+  glassMaterials: ['av_window'],
+  tintedGlassOpacity: 0.5,
+  rubberMaterials: ['av_tire'],
+  chromeMaterials: ['av_chrome'],
+  interiorSeatMaterials: [],
+  interiorTrimMaterials: [],
+  doors: null,
+  interiorCameras: null,
+  capabilities: { paint: true, finish: true, wheels: true, doors: false, headlights: true, interior: false, interiorCustomization: false }
+});
+
+Object.assign(VEHICLE_MODEL_PROFILES, {
+  '/models/cars/mclaren-720s.glb': prepared({
+    label: 'McLaren 720S', title: "Mclaren 720s", by: "Andrew Deltoro", id: 'ac20678eb5fc451a98de7ae6b42e66c7',
+    front: [0.72, 0.63, 1.68], rear: [0.6, 0.72, -2.1], rearLens: 'av_redPlastic.rear', pipes: [[0.17, 0.85, -2.05]],
+    roof: { above: 1, back: -1, front: 0.6, materials: ['av_glossBlack'] }, caliper: false
+  }),
+  '/models/cars/lamborghini-aventador.glb': prepared({
+    label: 'Lamborghini Aventador SVJ', title: "Lamborghini Aventador SVJ SDC ( FREE )", by: "SDC PERFORMANCE™️", id: '784e4656aca649cca55d6b18740a19b2',
+    front: [0.72, 0.54, 1.9], rear: [0.67, 0.79, -2.2], rearLens: 'av_redPlastic.rear', pipes: [[0.17, 0.62, -2.3]],
+    roof: { above: 1.03, back: -0.95, front: 0.5 }
+  }),
+  '/models/cars/porsche-taycan.glb': prepared({
+    label: 'Porsche Taycan', title: "2019 porsche taycan", by: "David_Holiday", id: '010308f940c342ae919abc776dac13e9',
+    front: [0.74, 0.73, 2.0], rear: [0.61, 0.88, -2.16], rearLens: 'av_redPlastic.rear', pipes: [[0.5, 0.3, -2.45]],
+    roof: { above: 1.1, back: -1.3, front: 0.5, materials: ['av_glossBlack.roof'] }
+  }),
+  '/models/cars/land-rover-defender.glb': prepared({
+    label: 'Land Rover Defender 110', title: "2021 Land Rover Defender 110", by: "David_Holiday", id: '26f042fcf1594890a529bfb41f0fae0d',
+    front: [0.7, 1.0, 2.25], rear: [0.65, 1.06, -2.15], rearLens: 'av_redPlastic.rear', pipes: [[0.5, 0.4, -2.35]],
+    roof: { above: 1.75, back: -2.2, front: 0.7 }, caliper: false
+  }),
+  '/models/cars/bmw-x5-m.glb': prepared({
+    label: 'BMW X5 M', title: "2020 BMW X5 M Competition", by: "David_Holiday", id: '9b211d525797457e988c903f67d0b753',
+    front: [0.77, 0.84, 2.15], rear: [0.72, 1.04, -2.25], rearLens: 'av_redLens.rear', pipes: [[0.55, 0.38, -2.4]],
+    roof: { above: 1.62, back: -2.0, front: 0.45 }
+  }),
+  '/models/cars/chevrolet-camaro.glb': prepared({
+    label: 'Chevrolet Camaro SS', title: "Chevrolet Camaro SS 2016", by: "David_Holiday", id: '52a8e833445142eebd6e0cae8b72cfc6',
+    front: [0.7, 0.7, 2.08], rear: [0.53, 0.96, -2.2], rearLens: 'av_redLens.rear', pipes: [[0.55, 0.3, -2.35]],
+    roof: { above: 1.28, back: -1.3, front: 0.4 }, caliper: false
+  })
+});
+
 const GENERIC_PAINT_REGEX = /^(paint|car_?paint|body_?paint|body_?main|paintmaterial|exterior_?paint)/i;
 const GENERIC_WHEEL_REGEX = /^(wheel_?rim|rim|alloy)/i;
 const GENERIC_HEADLIGHT_REGEX = /^(headlight|ledlight|daylight|emis)/i;

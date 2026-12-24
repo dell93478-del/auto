@@ -77,7 +77,15 @@ const ORIGINAL_SOUND = {
   'mercedes-e-class-cabriolet': 'i6',
   'audi-rs-etron-gt': 'electric',
   'aston-martin-db12-volante': 'v8am',
-  'cadillac-escalade-v-series': 'v8sc'
+  'cadillac-escalade-v-series': 'v8sc',
+  'lamborghini-aventador-svj': 'v12',
+  'land-rover-defender-110': 'i6',
+  'chevrolet-camaro-ss': 'v8sc'
+};
+const ORIGINAL_NOTE = {
+  'lamborghini-aventador-svj': 'A high, smooth V12 scream',
+  'land-rover-defender-110': 'Smooth turbo straight-six',
+  'chevrolet-camaro-ss': 'Deep, rough American V8'
 };
 const SOUND_NOTE = {
   v8am: 'Barking twin-turbo V8',
@@ -88,7 +96,7 @@ export function enginesFor(car) {
   const s = car.specifications || {};
   const sound = ORIGINAL_SOUND[car.slug] || (/electric/i.test(car.fuelType || '') ? 'electric' : 'v8tt');
   const sprint = parseFloat(s.zeroToSixty) || null;
-  const original = { id: 'original', sound, label: s.engine || 'Original engine', note: SOUND_NOTE[sound], horsepower: s.horsepower, sprint, price: 0, original: true };
+  const original = { id: 'original', sound, label: s.engine || 'Original engine', note: ORIGINAL_NOTE[car.slug] || SOUND_NOTE[sound], horsepower: s.horsepower, sprint, price: 0, original: true };
   const swaps = ENGINE_SWAPS.filter((e) => !(e.sound === sound && Math.abs(e.horsepower - s.horsepower) < 40)).map((e) => ({
     ...e,
     // A rough estimate: more power helps less and less, because grip is the limit.

@@ -265,6 +265,15 @@ model OTPVerifications {
   @@map("OTPVerifications")
 }
 
+model RateLimits {
+  key     String   @id
+  hits    Int
+  resetAt DateTime
+
+  @@index([resetAt])
+  @@map("RateLimits")
+}
+
 model ContactMessages {
   id        String   @id @default(uuid())
   name      String

@@ -1,3 +1,5 @@
+import moreCars from '../config/more-cars.json';
+
 export const FALLBACK_META = {
   brands: [
     { id: 'brand-bmw', name: 'BMW', slug: 'bmw', country: 'Germany', logoUrl: '/images/brands/bmw.svg' },
@@ -262,6 +264,16 @@ export const FALLBACK_CARS = [
     specifications: { engine: '6.2L Supercharged V8', horsepower: 682, torque: '885 Nm', zeroToSixty: '4.4 sec', topSpeed: '200 km/h', drivetrain: 'Active AWD', seating: 7, rangeOrMpg: '16.8 L/100km' }
   }
 ];
+
+// The rest are in more-cars.json, which the server uses too.
+FALLBACK_META.brands.push(...moreCars.brands);
+FALLBACK_CARS.push(
+  ...moreCars.cars.map((car) => ({
+    ...car,
+    brand: FALLBACK_META.brands.find((b) => b.id === car.brandId),
+    category: FALLBACK_META.categories.find((c) => c.id === car.categoryId)
+  }))
+);
 
 export const FALLBACK_ACCESSORIES = [
   { id: 'acc-1', name: '21" Forged Carbon-Bronze Monoblock Wheel Set', slug: 'forged-carbon-bronze-wheel-set', category: 'Wheels & Tires', price: 6800, stock: 8, compatible: 'BMW M5, Porsche 911, Audi RS e-tron GT', imageUrl: '/images/accessories/carbon-wheel.webp', description: 'Aerospace-grade 6061-T6 forged monoblock wheels reducing unsprung mass by 4.2 kg per corner.', rating: 4.9 },
