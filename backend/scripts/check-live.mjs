@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { createRequire } from 'node:module';
-import { openMailbox } from '../backend/tests/mailbox.mjs';
+import { openMailbox } from '../tests/mailbox.mjs';
 
 const host = new URL(process.env.DATABASE_URL).hostname;
 if (!['127.0.0.1', 'localhost'].includes(host)) throw new Error('This check only runs against a test database on this computer.');
@@ -12,7 +12,7 @@ if (!['127.0.0.1', 'localhost'].includes(host)) throw new Error('This check only
 const box = await openMailbox();
 Object.assign(process.env, box.env, { NODE_ENV: 'production', JWT_SECRET: randomBytes(32).toString('hex'), VERCEL_PROJECT_PRODUCTION_URL: 'example.test' });
 const require = createRequire(import.meta.url);
-const server = http.createServer(require('../api/index.js'));
+const server = http.createServer(require('../src/vercel.js'));
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 
 const as = (token) => async (method, path, body, expected = 200) => {
@@ -32,7 +32,7 @@ const codeIn = (mail) => /\b(\d{6})\b(?= is your)/.exec(mail.raw)?.[1] || /\r\n(
 
 const guest = as();
 const email = 'customer@example.test';
-const { business } = require('../backend/src/config/business.js');
+const { business } = require('../src/config/business.js');
 
 const cars = await guest('GET', '/cars');
 assert.equal(cars.length, 6);

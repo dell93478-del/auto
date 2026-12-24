@@ -38,7 +38,7 @@ jobs:
       # The sign-in tests need a secret; this one is thrown away after the run.
       - run: JWT_SECRET=$(openssl rand -hex 32) npm test
 
-  # The Vercel version: its real build, then sign-up, booking, owner and password reset with a database.
+  # The Vercel version: database setup, then sign-up, booking, owner and password reset with a database.
   vercel:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -60,12 +60,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: "*/package-lock.json"
-      - run: npm --prefix backend ci --include=dev && npm --prefix frontend ci --include=dev
-      - run: node scripts/vercel-build.js
+          cache-dependency-path: backend/package-lock.json
+      - run: npm --prefix backend ci
+      - run: node backend/scripts/vercel-build.js
         env:
           VERCEL_ENV: production
-      - run: node scripts/check-live.mjs
+      - run: node backend/scripts/check-live.mjs
 
   image:
     runs-on: ubuntu-24.04

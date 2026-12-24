@@ -20,7 +20,7 @@ The website and its server run together as one program, with one PostgreSQL data
 
 ## 2. Putting it on Vercel
 
-1. In Vercel, choose **Add New > Project** and import the GitHub repository `auto`. Leave **Root Directory** and the build settings as they are: `vercel.json` sets them.
+1. In Vercel, choose **Add New > Project** and import the GitHub repository `auto`. Leave **Root Directory** at the top folder. If it asks for a framework, choose **Services**. `vercel.json` sets the rest: the website and the backend are two services on one address, with the backend under `/api`.
 2. Before the first deploy, add these under **Environment Variables**, for **Production** only:
 
 | Name | Value |
