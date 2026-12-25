@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCars } from '../hooks/useCars';
 import { FALLBACK_CARS } from '../services/fallbackData';
@@ -18,6 +18,23 @@ const localDate = (daysAhead) => {
 };
 const timeLabel = (t) => new Date(`2000-01-01T${t}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
+// The form as it was when signing in interrupted it. Kept for this tab only, until the visitor is back and signed in.
+const DRAFT = 'autoverse_booking_draft';
+function saveDraft(draft) {
+  try {
+    sessionStorage.setItem(DRAFT, JSON.stringify(draft));
+  } catch {
+    // Private browsing: only the car and paint are kept, in the address.
+  }
+}
+function readDraft() {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT)) || {};
+  } catch {
+    return {};
+  }
+}
+
 export default function Booking() {
   const [params] = useSearchParams();
   const location = useLocation();
@@ -27,15 +44,17 @@ export default function Booking() {
   const { isAuthenticated } = useAuth();
   const { cart, totalItems, totalPrice, clearCart } = useCart();
 
-  const [carId, setCarId] = useState(params.get('car') || '');
-  const [color, setColor] = useState(params.get('color') || '');
-  const [type, setType] = useState('TEST_DRIVE');
-  const [showroom, setShowroom] = useState(SITE.showrooms[0].name);
-  const [date, setDate] = useState(() => localDate(2));
-  const [time, setTime] = useState('11:00');
-  const [notes, setNotes] = useState('');
-  const [withParts, setWithParts] = useState(true);
-  const [withBuild, setWithBuild] = useState(true);
+  const [draft] = useState(readDraft);
+  // A car in the address wins: it's the one the visitor just chose.
+  const [carId, setCarId] = useState(params.get('car') || draft.carId || '');
+  const [color, setColor] = useState(params.get('color') || (params.get('car') ? '' : draft.color) || '');
+  const [type, setType] = useState(draft.type || 'TEST_DRIVE');
+  const [showroom, setShowroom] = useState(draft.showroom || SITE.showrooms[0].name);
+  const [date, setDate] = useState(() => draft.date || localDate(2));
+  const [time, setTime] = useState(draft.time || '11:00');
+  const [notes, setNotes] = useState(draft.notes || '');
+  const [withParts, setWithParts] = useState(draft.withParts ?? true);
+  const [withBuild, setWithBuild] = useState(draft.withBuild ?? true);
   const [confirmed, setConfirmed] = useState(null);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -48,10 +67,18 @@ export default function Booking() {
     from: `${location.pathname}?car=${car?.id}${paint ? `&color=${encodeURIComponent(paint.hex)}` : ''}`
   };
 
+  useEffect(() => {
+    if (isAuthenticated) sessionStorage.removeItem(DRAFT);
+  }, [isAuthenticated]);
+
+  const keepForm = () => saveDraft({ carId: car.id, color: paint?.hex, type, showroom, date, time, notes, withParts, withBuild });
+
   const submit = async (e) => {
     e.preventDefault();
     setError('');
     if (!isAuthenticated) {
+      keepForm();
+      navigate(signInState.from, { replace: true }); // so Back returns to the car now chosen
       navigate('/login', { state: signInState });
       return;
     }
@@ -72,6 +99,7 @@ export default function Booking() {
       setConfirmed(booking);
       window.scrollTo(0, 0);
     } catch (err) {
+      if (err.response?.status === 401) keepForm();
       setError(
         err.response?.status === 401
           ? 'Your session has ended. Sign in again to finish booking.'
