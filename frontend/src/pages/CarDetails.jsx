@@ -104,7 +104,7 @@ export default function CarDetails() {
           {has3D ? (
             <CarStage car={car} color={color} onSelectColor={setColor} height={HEIGHT} open={in3D} onOpen={() => setIn3D(true)} />
           ) : (
-            <div className="car-photo" style={{ aspectRatio: 'auto', height: HEIGHT }}>
+            <div className="car-photo" data-car-photo={car.slug} style={{ aspectRatio: 'auto', height: HEIGHT }}>
               <PictureImage src={photo} alt={car.name} sizes="(max-width: 1120px) 100vw, 65vw" loading="eager" />
             </div>
           )}

@@ -23,7 +23,7 @@ export default function HomeLineup({ cars }) {
       <div className="lineup-photos" aria-hidden="true">
         {list.map((c, i) =>
           seen.includes(i) ? (
-            <div key={c.id} className={i === active ? 'is-active' : ''}>
+            <div key={c.id} className={i === active ? 'is-active' : ''} data-car-photo={i === active ? c.slug : undefined}>
               <PictureImage src={c.images?.[0]?.url} alt="" sizes="100vw" />
             </div>
           ) : null
@@ -41,7 +41,7 @@ export default function HomeLineup({ cars }) {
                 onMouseEnter={() => show(i)}
                 onFocus={() => show(i)}
               >
-                <span className="lineup-photo"><PictureImage src={c.images?.[0]?.url} alt="" sizes="100vw" /></span>
+                <span className="lineup-photo" data-car-photo={c.slug}><PictureImage src={c.images?.[0]?.url} alt="" sizes="100vw" /></span>
                 <span className="lineup-make">{c.brand?.name}</span>
                 <span className="lineup-model">{short(c)}</span>
                 <span className="lineup-price num">{money(c.price)}</span>

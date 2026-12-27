@@ -15,7 +15,7 @@ export default function CarCard({ car }) {
 
   return (
     <article className="car">
-      <div className="car-photo">
+      <div className="car-photo" data-car-photo={car.slug}>
         <Link to={href} tabIndex={-1} aria-hidden="true">
           <PictureImage
             src={car.images?.[0]?.url}

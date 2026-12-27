@@ -1,29 +1,42 @@
-import { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, useLocation, Link } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
+import { Routes, Route, Link } from 'react-router-dom';
+import { usePageTransition } from './hooks/usePageTransition';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import Loading from './components/Loading';
 import Home from './pages/Home';
 
-const Cars = lazy(() => import('./pages/Cars'));
-const CarDetails = lazy(() => import('./pages/CarDetails'));
-const Configurator = lazy(() => import('./pages/Configurator'));
-const InteriorStudio = lazy(() => import('./pages/InteriorStudio'));
-const Favourites = lazy(() => import('./pages/Favourites'));
-const Accessories = lazy(() => import('./pages/Accessories'));
-const CompareCars = lazy(() => import('./pages/CompareCars'));
-const Booking = lazy(() => import('./pages/Booking'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const OTPVerification = lazy(() => import('./pages/OTPVerification'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const Contact = lazy(() => import('./pages/Contact'));
-const Privacy = lazy(() => import('./pages/Privacy'));
-const Terms = lazy(() => import('./pages/Terms'));
-const Admin = lazy(() => import('./pages/Admin'));
-const Profile = lazy(() => import('./pages/Profile'));
+// A page that loads when first needed. Once it has loaded it appears at once, without a "Loading" moment.
+function page(load) {
+  let Loaded = null;
+  const Lazy = lazy(load);
+  function Page() {
+    const [View] = useState(() => Loaded || Lazy);
+    return <View />;
+  }
+  Page.load = () => load().then((m) => { Loaded = m.default; });
+  return Page;
+}
+
+const Cars = page(() => import('./pages/Cars'));
+const CarDetails = page(() => import('./pages/CarDetails'));
+const Configurator = page(() => import('./pages/Configurator'));
+const InteriorStudio = page(() => import('./pages/InteriorStudio'));
+const Favourites = page(() => import('./pages/Favourites'));
+const Accessories = page(() => import('./pages/Accessories'));
+const CompareCars = page(() => import('./pages/CompareCars'));
+const Booking = page(() => import('./pages/Booking'));
+const Login = page(() => import('./pages/Login'));
+const Register = page(() => import('./pages/Register'));
+const OTPVerification = page(() => import('./pages/OTPVerification'));
+const Dashboard = page(() => import('./pages/Dashboard'));
+const ForgotPassword = page(() => import('./pages/ForgotPassword'));
+const Contact = page(() => import('./pages/Contact'));
+const Privacy = page(() => import('./pages/Privacy'));
+const Terms = page(() => import('./pages/Terms'));
+const Admin = page(() => import('./pages/Admin'));
+const Profile = page(() => import('./pages/Profile'));
 
 const TITLES = {
   '/cars': 'All cars',
@@ -45,6 +58,17 @@ const TITLES = {
   '/profile': 'Your details'
 };
 
+const PAGES = {
+  cars: Cars, configurator: Configurator, interior: InteriorStudio, favourites: Favourites, accessories: Accessories,
+  compare: CompareCars, booking: Booking, login: Login, register: Register, 'verify-otp': OTPVerification,
+  'forgot-password': ForgotPassword, contact: Contact, privacy: Privacy, terms: Terms, admin: Admin, dashboard: Dashboard,
+  profile: Profile
+};
+const loadPage = async (pathname) => {
+  const [, section, id] = pathname.split('/');
+  await (section === 'cars' && id ? CarDetails : PAGES[section])?.load();
+};
+
 function NotFound() {
   return (
     <div className="container page">
@@ -58,10 +82,15 @@ function NotFound() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  const location = usePageTransition(loadPage);
+  const { pathname } = location;
+
+  // Braces matter: newer browsers return a promise from scrollTo, which React would treat as a clean-up.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     const section = TITLES[`/${pathname.split('/')[1]}`];
     document.title = section ? `${section} | Autoverse` : 'Autoverse | Performance and luxury cars';
   }, [pathname]);
@@ -71,7 +100,7 @@ export default function App() {
       <Navbar />
       <main>
         <Suspense fallback={<Loading />}>
-          <Routes>
+          <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/cars" element={<Cars />} />
             <Route path="/cars/:id" element={<CarDetails />} />
