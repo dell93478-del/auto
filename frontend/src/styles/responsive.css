@@ -35,6 +35,8 @@
   :root { --nav-height: 64px; }
   .detail .av-viewer-shell, .studio .av-viewer-shell { min-height: 600px !important; }
   .lineup-wall { min-height: 0; }
+  .film-parts span { left: 14px; padding: 3px 7px; font-size: 0.75rem; }
+  .film-parts li { width: 8px; height: 8px; margin: -4px; }
   .lineup-photos, .lineup-foot p { display: none; }
   .lineup-names { display: grid; gap: 36px; }
   .lineup-names a { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; color: #fff; }
@@ -56,11 +58,24 @@
   .appt { grid-template-columns: minmax(0, 1fr) auto; }
   .appt > :first-child { grid-column: 1 / -1; }
   .av-viewer-dock { gap: 10px 20px; padding: 12px; }
+  .hotspot-label { display: none; }
   .av-scroll { max-width: 100%; }
   .av-scroll > div { overflow-x: auto; scrollbar-width: none; }
   .footer-grid { gap: 32px 24px; }
   .footer-grid > :first-child, .footer-grid > :last-child { grid-column: 1 / -1; }
 }
+
+/* Upright screens: the car across the middle, closer while it is whole and smaller while it is apart. */
+@media (max-aspect-ratio: 1/1) {
+  .film { height: 380vh; }
+  .film-stage::after { display: none; }
+  .film-frame { width: 125%; transition: transform .7s cubic-bezier(.2,.7,.2,1); -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+  /* As large as the whole car fits; the sideways shift centers it, since it is off-center in these pictures. */
+  .film-stage[data-scene='start'] .film-frame { transform: translate(-46%, -50%) scale(1.24); }
+  .film-stage[data-scene='end'] .film-frame { transform: translate(-55.3%, -50%) scale(1.15); }
+  .film-parts li:last-child { display: none; }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .film-frame { top: 43%; } } /* clear of the text on short phones */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

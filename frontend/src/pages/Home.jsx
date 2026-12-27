@@ -4,8 +4,8 @@ import { Plus } from 'lucide-react';
 import { useCars } from '../hooks/useCars';
 import { FALLBACK_CARS } from '../services/fallbackData';
 import { DEPOSIT, money } from '../config/site';
-import PhotoHero from '../components/home/PhotoHero';
 import HomeLineup from '../components/home/HomeLineup';
+import HomeFilm from '../components/home/HomeFilm';
 import HomeStudio from '../components/home/HomeStudio';
 import PictureImage from '../components/PictureImage';
 
@@ -46,7 +46,7 @@ export default function Home() {
 
   return (
     <>
-      <PhotoHero cars={fleet} />
+      <HomeFilm cars={fleet} />
 
       <HomeLineup cars={fleet} />
 

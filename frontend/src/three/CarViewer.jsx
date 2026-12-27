@@ -123,7 +123,7 @@ export default function CarViewer({
   const [autoRotate, setAutoRotate] = useState(false);
   const [doorsOpen, setDoorsOpen] = useState(false);
   const [headlightsOn, setHeadlightsOn] = useState(true);
-  const [showHotspots, setShowHotspots] = useState(!minimalMode && !build);
+  const [showHotspots, setShowHotspots] = useState(!build);
   const [activeHotspot, setActiveHotspot] = useState(null);
   const [wheelFinishId, setWheelFinishId] = useState(() =>
     car?.slug === 'porsche-911-carrera' ? 'satin-gold' : WHEEL_FINISHES[0].id
@@ -363,7 +363,7 @@ export default function CarViewer({
               {profile?.capabilities?.headlights && (
                 <RailToggle icon={Lightbulb} label="Headlights" on={headlightsOn} onClick={() => setHeadlightsOn((v) => !v)} />
               )}
-              {supportedHotspots.length > 0 && !minimalMode && !build && (
+              {supportedHotspots.length > 0 && !build && (
                 <RailToggle icon={Eye} label="Show feature points" on={showHotspots} onClick={() => setShowHotspots((v) => !v)} />
               )}
             </>
